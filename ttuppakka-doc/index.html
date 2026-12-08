@@ -68,6 +68,42 @@
     .four figure { margin: 0; text-align: center; font-family: var(--pixel); font-weight: 700; font-size: 14px; }
     .four img { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; }
     .four figure.love img { border-color: var(--pink); box-shadow: 0 0 0 3px #ffd2e1; }
+    .vrow { display: grid; grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 2fr); gap: 14px; align-items: center; }
+    .varrow { font-family: var(--pixel); font-weight: 700; font-size: 28px; }
+    .vgroup { border: 3px solid var(--ink); border-radius: 18px; padding: 12px; }
+    .vgroup.love { background: var(--pink-soft); }
+    .vgroup.fun { background: #fff3c4; }
+    .vlabel { font-family: var(--pixel); font-weight: 700; font-size: 17px; margin: 0 0 10px; }
+    .vlabel span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 6px; }
+    .vgroup figure.shot a { box-shadow: none; border-width: 2px; }
+    .qa { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: center; margin-bottom: 22px; }
+    .qa .quote { margin: 0; }
+    .answer { font-size: clamp(17px, 2.4vw, 21px); line-height: 1.6; font-weight: 600; }
+    .answer span { display: inline-block; margin-top: 6px; background: var(--yellow); border: 2px solid var(--ink); border-radius: 10px; padding: 2px 10px; }
+    .loop { display: flex; align-items: stretch; gap: 8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 20px; padding: 16px; box-shadow: 0 5px 0 var(--ink); }
+    .lp { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: #f4efe2; }
+    .lp i { font-style: normal; font-family: var(--pixel); font-weight: 700; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 14px; margin-bottom: 4px; }
+    .lp b { font-family: var(--pixel); font-size: 15px; line-height: 1.3; }
+    .lp span { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .lp.kk { background: var(--yellow); }
+    .lp.kk i { background: #3a1d1d; }
+    .lp.grow { background: var(--pink); color: #fff; }
+    .lp.grow i { background: #fff; color: var(--pink); }
+    .lp.grow span { color: #fff; }
+    .la { align-self: center; font-family: var(--pixel); font-weight: 700; font-size: 18px; }
+    .loopnote { margin: 14px 0 0; font-size: 17px; }
+    .excuses { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+    .ex { display: flex; flex-direction: column; gap: 4px; }
+    .ex b { font-family: var(--pixel); font-size: 13px; color: var(--muted); }
+    .changes { list-style: none; padding: 0; margin: 0; font-size: 15px; }
+    .changes li { padding: 8px 0; border-bottom: 2px dashed var(--line); }
+    .changes li:last-child { border-bottom: 0; }
+    .changes b { font-family: var(--pixel); margin-right: 8px; }
+    .chatproof { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin: 24px 0 4px; background: #e6eef6; border: 3px solid var(--ink); border-radius: 20px; padding: 18px; }
+    .chatproof p { font-size: 15px; margin: 0 0 10px; }
+    .cp-list { margin: 0; padding-left: 18px; font-size: 15px; }
+    .cp-list li { margin-bottom: 4px; }
+    .chatproof figure.shot a { border-radius: 18px; box-shadow: none; }
     .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 18px 20px; box-shadow: 0 5px 0 var(--ink); }
     .grid { display: grid; gap: 16px; }
     .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -149,6 +185,15 @@
 
     @media (max-width: 760px) {
       .pq { grid-template-columns: 1fr; }
+      .vrow, .qa { grid-template-columns: 1fr; }
+      .chatproof { grid-template-columns: 1fr 1fr; }
+      .chatproof .cp-text { grid-column: 1 / -1; }
+      .varrow { transform: rotate(90deg); justify-self: center; }
+      .loop { flex-direction: column; }
+      .la { transform: rotate(90deg); }
+      .lp { flex-direction: row; justify-content: flex-start; gap: 10px; text-align: left; }
+      .lp i { margin: 0; flex: none; }
+      .lp span { margin-left: auto; }
       .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .who, .devices { grid-template-columns: 1fr; }
       .flow { grid-template-columns: 1fr; }
@@ -264,12 +309,6 @@
         <div class="card"><h4>어디서</h4><p>서로 다른 곳에서 각자의 폰으로. 같은 교실이 공유돼서 누가 다녀갔는지 남는다.</p></div>
         <div class="card"><h4>어떤 상태로</h4><p>얼굴이 카메라에 보이게. 소리를 낼 수 있으면 후후·박수, 조용해야 하면 닦기·기울이기.</p></div>
       </div>
-      <h3>한 번 켰을 때</h3>
-      <ol class="steps">
-        <li><strong>도착한 영상 열기</strong>: 보는 내 얼굴이 찍혀서 자동 답장이 된다.</li>
-        <li><strong>누가 날 찾나 보기</strong>: 나를 보며 손짓하는 캐릭터는 내 하트 칸이 비어 가는 중.</li>
-        <li><strong>하트 채우기</strong>: 미니 게임 한 판, 그리고 그 핑계로 카톡 한 줄.</li>
-      </ol>
     </div>
   </section>
 
@@ -299,19 +338,32 @@
         <figure class="shot"><a href="img/panel.jpg" target="_blank"><img src="img/panel.jpg" alt="친구 캐릭터 돌보기" loading="lazy" /></a><figcaption><b>친구 캐릭터 돌보기</b>밥 · 청결 · 하트 3칸. 하트 채우기는 게임, 노란 버튼은 카톡.</figcaption></figure>
       </div>
       <h3>미니 게임</h3>
-      <div class="grid g4">
-        <figure class="shot"><a href="img/game-board.jpg" target="_blank"><img src="img/game-board.jpg" alt="칠판 지우기" loading="lazy" /></a><figcaption><b>칠판 지우기</b></figcaption></figure>
-        <figure class="shot"><a href="img/game-ramen.jpg" target="_blank"><img src="img/game-ramen.jpg" alt="컵라면 식히기" loading="lazy" /></a><figcaption><b>컵라면 식히기</b></figcaption></figure>
-        <figure class="shot"><a href="img/game-mosquito.jpg" target="_blank"><img src="img/game-mosquito.jpg" alt="모기 잡기" loading="lazy" /></a><figcaption><b>모기 잡기</b></figcaption></figure>
-        <figure class="shot"><a href="img/game-chalk.jpg" target="_blank"><img src="img/game-chalk.jpg" alt="분필 피하기" loading="lazy" /></a><figcaption><b>분필 피하기</b></figcaption></figure>
+      <div class="grid g2">
+        <figure class="shot"><a href="img/real-board.jpg" target="_blank"><img src="img/real-board.jpg" alt="칠판 지우기 플레이 화면" loading="lazy" /></a><figcaption><b>칠판 지우기 · 손으로 닦기</b>선생님이 돌아보면 얼음.</figcaption></figure>
+        <figure class="shot"><a href="img/real-ramen.jpg" target="_blank"><img src="img/real-ramen.jpg" alt="컵라면 식히기 플레이 화면" loading="lazy" /></a><figcaption><b>컵라면 식히기 · 후후 불기</b>너무 세게 불면 엎어진다.</figcaption></figure>
+        <figure class="shot"><a href="img/real-mosquito.jpg" target="_blank"><img src="img/real-mosquito.jpg" alt="모기 잡기 플레이 화면" loading="lazy" /></a><figcaption><b>모기 잡기 · 박수</b>조준 원 안에서 짝!</figcaption></figure>
+        <figure class="shot"><a href="img/real-chalk.jpg" target="_blank"><img src="img/real-chalk.jpg" alt="분필 피하기 플레이 화면" loading="lazy" /></a><figcaption><b>분필 피하기 · 고개 기울이기</b>날아오는 분필을 고개로 피한다.</figcaption></figure>
       </div>
       <h3>같은 장면, 받는 사람 버전</h3>
-      <div class="grid g3">
-        <figure class="shot"><a href="img/video-love.jpg" target="_blank"><img src="img/video-love.jpg" alt="사랑 버전" loading="lazy" /></a><figcaption><b>💗 사랑 버전 (뚜뚜가 받을 때)</b></figcaption></figure>
-        <figure class="shot"><a href="img/video-puppy.jpg" target="_blank"><img src="img/video-puppy.jpg" alt="웃긴 버전, 얼굴 휘기" loading="lazy" /></a><figcaption><b>🤣 웃긴 버전 · 얼굴 휘기</b></figcaption></figure>
-        <figure class="shot"><a href="img/video-frame.jpg" target="_blank"><img src="img/video-frame.jpg" alt="웃긴 버전, 액자 박제" loading="lazy" /></a><figcaption><b>🤣 웃긴 버전 · 액자 박제</b></figcaption></figure>
+      <div class="vrow">
+        <figure class="shot"><a href="img/real-result.jpg" target="_blank"><img src="img/real-result.jpg" alt="게임이 끝나고 보내기 전 화면" loading="lazy" /></a><figcaption><b>보내기 전 · 내 화면은 원본</b>게임이 끝나면 찍힌 한 판을 친구에게 보낸다.</figcaption></figure>
+        <div class="varrow">→</div>
+        <div class="vgroup love">
+          <div class="vlabel">💗 사랑 버전 <span>뚜뚜가 받을 때</span></div>
+          <div class="grid g2">
+            <figure class="shot"><a href="img/real-love-crown.jpg" target="_blank"><img src="img/real-love-crown.jpg" alt="사랑 버전: 왕관, 하트, 날개, 미니 뚜뚜" loading="lazy" /></a></figure>
+            <figure class="shot"><a href="img/real-love-rainbow.jpg" target="_blank"><img src="img/real-love-rainbow.jpg" alt="사랑 버전: 무지개 왕관과 하트 눈" loading="lazy" /></a></figure>
+          </div>
+        </div>
       </div>
-      <p class="note">세 장 모두 실제 얼굴 대신 캐릭터 얼굴로 만든 테스트 영상으로 찍었다.</p>
+      <div class="vgroup fun" style="margin-top:16px">
+        <div class="vlabel">🤣 웃긴 버전 <span>와와 · 빠빠 · 까까가 받을 때</span></div>
+        <div class="grid g3">
+          <figure class="shot"><a href="img/real-funny-glasses.jpg" target="_blank"><img src="img/real-funny-glasses.jpg" alt="웃긴 버전: 얼굴이 휘고 코 위에 안경" loading="lazy" /></a></figure>
+          <figure class="shot"><a href="img/real-funny-yellow.jpg" target="_blank"><img src="img/real-funny-yellow.jpg" alt="웃긴 버전: 뚜뚜가 보낸 영상" loading="lazy" /></a></figure>
+          <figure class="shot"><a href="img/real-funny-clap.jpg" target="_blank"><img src="img/real-funny-clap.jpg" alt="웃긴 버전: 박수 치는 장면" loading="lazy" /></a></figure>
+        </div>
+      </div>
       <h3>자라기 · 특별한 순간</h3>
       <div class="grid g3">
         <figure class="shot"><a href="img/henshin.jpg" target="_blank"><img src="img/henshin.jpg" alt="변신" loading="lazy" /></a><figcaption><b>변신</b>하트 세 칸이 차면 후광과 함께 다음 학년으로.</figcaption></figure>
@@ -335,27 +387,52 @@
     <div class="wrap">
       <div class="eyebrow">FEEDBACK → DEVELOP</div>
       <h2>피드백과 디벨롭</h2>
-      <div class="quote">"게임하는 걸 애정 표현으로 착각하는 거 아니냐."<small>중간 발표 피드백</small></div>
-      <p>친구는 그냥 칠판을 닦았을 뿐인데 뚜뚜한테는 하트가 터지는 영상이 간다. 여기서 끝나면 앱이 마음을 대신 만들어 준 착각이다. 그래서 번역의 목적을 <mark>애정을 느끼게 하는 것</mark>에서 <mark>서로 웃게 하고, 그 웃음으로 진짜 대화를 시작하게 하는 것</mark>으로 바꿨다.</p>
-      <div class="flow">
-        <div class="card"><div class="n">01</div><h4>각자 원래 방식대로</h4><p>표현 방식을 바꾸라고 하지 않는다. 무뚝뚝하면 무뚝뚝하게 논다.</p></div>
-        <div class="card"><div class="n">02</div><h4>받는 사람이 웃게</h4><p>뚜뚜는 하트에, 나머지 셋은 웃긴 얼굴에 웃는다.</p></div>
-        <div class="card"><div class="n">03</div><h4>웃음이 카톡으로</h4><p>"이거 봐 ㅋㅋ" 한 줄이 먼저 말을 걸 핑계가 된다.</p></div>
+      <div class="qa">
+        <div class="quote">"게임하는 걸 애정 표현으로 착각하는 거 아니냐."<small>중간 발표 피드백</small></div>
+        <div class="answer">→ 앱이 애정을 대신 만들어 주는 게 아니라, <b>웃음을 핑계로 진짜 카톡을 시작하게</b> 한다.<br><span>그리고 <b>카톡으로 실제로 소통해야 캐릭터가 자란다.</b></span></div>
       </div>
-      <h3>게임 규칙 안에 넣은 장치</h3>
-      <div class="devices">
-        <div class="card"><h4>💬 카톡으로 말 걸기</h4><p>친구 캐릭터 상태가 그대로 핑계가 된다.</p><span class="bubble">네 캐릭터 굶고 있음 ㅋㅋ</span></div>
-        <div class="card"><h4>📸 캡처해서 카톡</h4><p>받은 영상의 웃긴 장면을 바로 보낸 친구에게.</p><span class="bubble">ㅋㅋㅋㅋ 너 얼굴 이거 뭔데</span></div>
-        <div class="card"><h4>📣 단톡에 올릴 거리</h4><p>변신 사진, 주간 단체 사진, 뚜뚜 삐짐 알림, 옥상 집합.</p><span class="bubble">뚜뚜 삐짐 ㅋㅋ 누가 달래 줘</span></div>
-        <div class="card"><h4>💗 대답하면 둘 다 자란다</h4><p>카톡을 보고 들어오면 보낸 친구와 들어온 친구 캐릭터 둘 다 하트 +30. 게임 한 판만큼, <strong>밖에서 진짜로 말을 주고받은 것</strong>이 캐릭터를 키운다.</p></div>
+
+      <div class="loop">
+        <div class="lp"><i>1</i><b>몸으로 게임</b><span>친구 캐릭터 앞에서 한 판</span></div>
+        <div class="la">→</div>
+        <div class="lp"><i>2</i><b>웃긴 영상 도착</b><span>사랑 버전 · 웃긴 버전</span></div>
+        <div class="la">→</div>
+        <div class="lp kk"><i>3</i><b>카톡 한 줄</b><span>"이거 봐 ㅋㅋ"</span></div>
+        <div class="la">→</div>
+        <div class="lp kk"><i>4</i><b>친구가 카톡 보고 들어옴</b><span>링크 한 번</span></div>
+        <div class="la">→</div>
+        <div class="lp grow"><i>💗</i><b>둘 다 하트 +30</b><span>캐릭터가 자란다</span></div>
       </div>
-      <p style="margin-top:18px">앱은 웃음과 핑계만 만들고, 마음을 주고받는 건 넷의 진짜 카톡방에서 일어난다. <mark>표현 방식을 하나로 맞추는 게 아니라, 다른 방식인 채로 다시 이어지게 하는 것</mark>이 목표다.</p>
+      <p class="loopnote">게임 한 판(+25~40)만큼, <mark>밖에서 진짜로 말을 주고받은 것이 캐릭터를 키운다.</mark> 말을 건 친구도, 대답한 친구도 같이 자란다.</p>
+
+      <div class="chatproof">
+        <div class="cp-text">
+          <div class="vlabel">💬 실제로 써 본 뒤, 우리 단톡방</div>
+          <p>게임 화면을 캡처해서 올리고, "와이거뭐야?", "ㅋㅋㅋㅋ"가 오가고, 앱이 만들어 준 카톡 링크로 서로를 다시 불러들였다. 단톡방에 다시 활기가 돌았다.</p>
+          <ul class="cp-list">
+            <li>받은 영상을 캡처해서 단톡에 공유</li>
+            <li>캡처를 보고 바로 반응 · 질문</li>
+            <li>"영상 보냈다 웃기니까 봐라" + 링크</li>
+          </ul>
+        </div>
+        <figure class="shot phone"><a href="img/chat-1.jpg" target="_blank"><img src="img/chat-1.jpg" alt="단톡방 캡처 1: 게임 화면 캡처를 주고받는 대화" loading="lazy" /></a></figure>
+        <figure class="shot phone"><a href="img/chat-2.jpg" target="_blank"><img src="img/chat-2.jpg" alt="단톡방 캡처 2: 와이거뭐야, 카톡 링크 메시지" loading="lazy" /></a></figure>
+      </div>
+
+      <h3>카톡을 여는 핑계 (게임 규칙 안에 있음)</h3>
+      <div class="excuses">
+        <div class="ex"><b>캐릭터 상태</b><span class="bubble">네 캐릭터 굶고 있음 ㅋㅋ</span></div>
+        <div class="ex"><b>캡처해서 카톡</b><span class="bubble">ㅋㅋㅋㅋ 너 얼굴 이거 뭔데</span></div>
+        <div class="ex"><b>단톡 거리</b><span class="bubble">뚜뚜 삐짐 ㅋㅋ 누가 달래 줘</span></div>
+      </div>
+      <p class="muted" style="margin-top:14px">표현 방식을 하나로 맞추지 않는다. 뚜뚜는 직진으로, 나머지 셋은 장난으로. 다른 방식인 채로 다시 이어지게 하는 것이 목표다.</p>
+
       <h3>그 밖에 바뀐 것</h3>
-      <ul class="timeline">
-        <li><span class="t">처음 기획 → 다마고치</span><span class="dv">뽀뽀 피하기 게임은 실생활에서 번거롭고 서운함을 줄 수 있어서, 각자 틈틈이 하는 다마고치 안에서 자연스럽게 녹화되는 구조로 바꿨다.</span></li>
-        <li><span class="t">"찍힌 걸 보내기만 하지 소통은 아니다"</span><span class="dv">자동 답장, 친구마다 한 칸씩 맡는 하트, 삐짐·달래기, 같이 있을 때 하이파이브를 넣었다.</span></li>
-        <li><span class="t">"웃긴 효과가 이상해 보인다"</span><span class="dv">스티커를 덧붙이던 방식을 얼굴 자체를 휘는 방식으로 바꿨다.</span></li>
-        <li><span class="t">"폰에서 화면이 잘린다" · "자라는 게 티가 안 난다"</span><span class="dv">세로 화면 구도를 다시 잡고, 학년마다 확실히 다른 모습과 변신 장면을 만들었다.</span></li>
+      <ul class="changes">
+        <li><b>처음 기획 → 다마고치</b> 뽀뽀 피하기 게임은 번거롭고 서운함을 줄 수 있어서, 각자 틈틈이 하는 다마고치로.</li>
+        <li><b>"보내기만 하지 소통이 아니다"</b> 자동 답장, 친구마다 맡는 하트 칸, 삐짐·달래기 추가.</li>
+        <li><b>"웃긴 효과가 이상하다"</b> 스티커를 붙이는 대신 얼굴 자체를 휘게.</li>
+        <li><b>"폰에서 잘린다 · 자라는 게 티가 안 난다"</b> 세로 화면 구도, 학년마다 확실히 다른 모습과 변신 장면.</li>
       </ul>
     </div>
   </section>
