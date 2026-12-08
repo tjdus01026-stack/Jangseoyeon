@@ -60,6 +60,19 @@ const Game = {
       const rb = UI.button(`📹 ${memberById(v.from).name}한테 답장`, () => { this.closeViewer(); this.recordLetter(v.from, { replyTo: v.id, onDone: onClose }); }, "pink", row);
       rb.classList.add("replybtn");
     }
+    // 📸 지금 장면 캡처해서 카톡으로 (보낸 친구한테 / 내가 보낸 거면 받은 친구한테)
+    if (v.from !== me.id || (v.to && v.to !== "all" && v.to !== me.id)) {
+      UI.button("📸 캡처해서 카톡", () => {
+        SND.shutter();
+        ov.classList.remove("snapflash"); void ov.offsetWidth; ov.classList.add("snapflash");
+        const img = Talk.snap(vp, v);
+        if (img) {
+          const th = UI.el("img", "snapthumb", "", ov);
+          th.src = img;
+          setTimeout(() => th.remove(), 1600);
+        }
+      }, "white talkbtn snapbtn", row);
+    }
     UI.button("✕", () => { this.closeViewer(); onClose && onClose(); }, "icon white", row);
     this.viewer = { ov, vp };
   },

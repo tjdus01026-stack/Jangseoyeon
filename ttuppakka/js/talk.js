@@ -29,6 +29,9 @@ const Talk = {
       evolve: [`${n} ${o.stage || ""} 됐다 ㄷㄷ`, `우리 ${n} 벌써 ${o.stage || ""}…`, `${n} 변신함 ㅋㅋ 봐 봐`],
       photo: [`이번 주 단체 사진 나옴 ㅋㅋ`, `이번 주 사진 봐라 ㅋㅋㅋ`],
       raid: [`오늘 8시 옥상 집합`, `산타가 뚜뚜 케이크 훔쳐 감 다 모여`, `옥상 열렸다 다 들어와`],
+      cap: o.letter
+        ? (o.love ? [`언니 영상 편지 이 장면 박제함 ㅋㅋ`, `이 표정 뭐야 ㅋㅋㅋ 저장했어`, `언니 이거 나한테 보낸 거 맞지 ㅋㅋ 캡처함`] : [`너 영상 편지 이 장면 미쳤음 ㅋㅋㅋ`, `ㅋㅋㅋㅋ 얼굴 이거 뭔데 박제`, `영상 편지 잘 받았다 근데 이 장면 뭐임 ㅋㅋ`])
+        : (o.love ? [`언니 ${o.game || "게임"}하는 거 이 장면 너무 웃김 ㅋㅋ`, `언니 이 표정 박제함 ㅋㅋㅋ`, `${o.game || "게임"} 영상 받았는데 이 장면 봐 ㅋㅋ`] : [`${o.game || "게임"} 영상 이 장면 미쳤음 ㅋㅋㅋ`, `ㅋㅋㅋㅋ 너 얼굴 이거 뭔데`, `이 장면 박제했다 ㅋㅋ 평생 간직함`]),
       again: [`ㅋㅋ 들어왔네`, `왔구나 ㅋㅋ 근데 요즘 뭐 해?`, `오 진짜 들어옴 ㅋㅋ`],
     }[kind] || [`들어와 봐 ㅋㅋ`];
     return pick(L);
@@ -56,14 +59,19 @@ const Talk = {
     const data = { title: "뚜와빠까 키우기", text: `${text}\n${url}` };
     if (o.image && navigator.canShare) {
       try {
-        const f = this._file(o.image, `뚜와빠까-${kind}.png`);
+        const f = this._file(o.image, `뚜와빠까-${kind}.${o.image.startsWith("data:image/jpeg") ? "jpg" : "png"}`);
         if (navigator.canShare({ files: [f] })) data.files = [f];
       } catch (e) {}
     }
+    const shareFiles = !!data.files;
+    if (o.image && !shareFiles) this._save(o.image, `뚜와빠까-${kind}.jpg`);
     const done = () => UI.toast(to === "all" ? "단톡에 보냈으면, 누가 링크로 들어오면 둘 다 하트 +30" : `${memberById(to).name}${josa(memberById(to).name, "이가", "가")} 링크로 들어오면 둘 다 하트 +30`, 3200);
     if (navigator.share) {
       navigator.share(data).then(done).catch((e) => { if (!e || e.name !== "AbortError") this._copy(data.text, done); });
     } else this._copy(data.text, done);
+  },
+  _save(dataURL, name) {
+    try { const a = document.createElement("a"); a.href = dataURL; a.download = name; document.body.appendChild(a); a.click(); a.remove(); UI.toast("📸 사진 저장했어 · 카톡에 같이 올려 줘", 2600); } catch (e) {}
   },
   _copy(txt, done) {
     const ok = () => { UI.toast("메시지를 복사했어 · 카톡에 붙여넣기", 2600); setTimeout(done, 2700); };
@@ -76,6 +84,40 @@ const Talk = {
     const bin = atob(b64), u = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     return new File([u], name, { type: mime });
+  },
+
+  // ---------------- 영상 캡처 → 카톡 ----------------
+  //   지금 재생 중인 화면(꾸며진 버전 그대로)을 사진으로 떠서 폴라로이드처럼 감싸 보냄
+  //   버튼 누른 그 순간에 바로 공유창이 떠야 해서 전부 기다리지 않고 처리
+  snap(vp, v) {
+    const me = Store.me;
+    if (!me || !vp || !vp.pg) return;
+    const other = v.from === me.id ? v.to : v.from;
+    const src = vp.pg.elt, W = src.width, H = src.height;
+    const love = vp.theme === "love";
+    const pad = Math.round(W * 0.035), foot = Math.round(W * 0.11);
+    const cv = document.createElement("canvas");
+    cv.width = W + pad * 2; cv.height = H + pad + foot;
+    const c = cv.getContext("2d");
+    c.fillStyle = love ? "#ffe3ee" : vp.theme === "puppy" ? "#fff3c4" : "#fffdf6";
+    c.fillRect(0, 0, cv.width, cv.height);
+    c.drawImage(src, pad, pad, W, H);
+    c.strokeStyle = "#2b2b38"; c.lineWidth = 3; c.strokeRect(pad, pad, W, H);
+    const from = memberById(v.from), to = memberById(v.to);
+    const d = new Date();
+    c.fillStyle = "#2b2b38"; c.textBaseline = "middle";
+    c.font = `bold ${Math.round(foot * 0.34)}px Galmuri11, "Apple SD Gothic Neo", sans-serif`;
+    c.textAlign = "left";
+    c.fillText(`${from ? from.name : ""} → ${to ? to.name : ""}  ${v.game === "letter" ? "영상 편지" : (gameById(v.game) || {}).name || ""}`, pad, H + pad + foot * 0.5);
+    c.textAlign = "right";
+    c.fillStyle = love ? "#d23a78" : "#8a7a55";
+    c.font = `${Math.round(foot * 0.26)}px Galmuri11, sans-serif`;
+    c.fillText(`뚜와빠까 키우기 · ${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`, pad + W, H + pad + foot * 0.5);
+    const image = cv.toDataURL("image/jpeg", 0.9);
+    const gname = v.game === "letter" ? "" : (gameById(v.game) || {}).name || "";
+    const isTo = other && other !== "all" && memberById(other);
+    this.send("cap", { to: isTo ? other : "all", image, love, letter: v.game === "letter", game: gname });
+    return image;
   },
 
   // ---------------- 물어보기 카드 (영상 보낸 뒤 · 변신 뒤 · 옥상) ----------------

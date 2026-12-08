@@ -652,3 +652,11 @@ body.henshin #ui > *:not(.henshinUI):not(.flash) { visibility: hidden; }
 .talkcard .tc-msg { display: inline-block; background: #fee500; color: #2b2b38; font-size: 15px; padding: 7px 12px; border-radius: 14px 14px 14px 4px; margin-bottom: 4px; text-align: left; }
 .talkcard .btn.pink { background: #fee500; color: #2b2b38; }
 .notepop.came .sub { margin: 2px 0 6px; }
+
+/* 📸 영상 캡처 → 카톡 */
+.viewer .snapbtn { font-size: 18px; }
+.viewer.snapflash::after { content: ""; position: absolute; inset: 12px 12px auto 12px; aspect-ratio: 4 / 3; background: #fff; border-radius: 16px; pointer-events: none; animation: snapflash .45s ease-out forwards; }
+@keyframes snapflash { from { opacity: .95; } to { opacity: 0; } }
+.viewer .snapthumb { position: absolute; right: 18px; top: 18px; width: 30%; border: 4px solid #fff; border-radius: 6px; box-shadow: 0 6px 0 rgba(0,0,0,.35); transform: rotate(6deg); pointer-events: none; animation: snapthumb 1.6s ease-in forwards; }
+@keyframes snapthumb { 0% { transform: scale(1.6) rotate(0); opacity: 0; } 15% { transform: scale(1) rotate(6deg); opacity: 1; } 75% { transform: translate(0,0) rotate(6deg); opacity: 1; } 100% { transform: translate(60px,-40px) rotate(14deg) scale(.6); opacity: 0; } }
+@media (max-width: 600px) { .viewer .snapbtn, .viewer .replybtn { font-size: 15px; } .viewer.snapflash::after { inset: 8px 8px auto 8px; } }
