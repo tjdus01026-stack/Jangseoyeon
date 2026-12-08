@@ -104,6 +104,11 @@
     .cp-list { margin: 0; padding-left: 18px; font-size: 15px; }
     .cp-list li { margin-bottom: 4px; }
     .chatproof figure.shot a { border-radius: 18px; box-shadow: none; }
+    .video.thumb { position: relative; padding: 0; overflow: hidden; border-style: solid; background: #000; }
+    .video.thumb img { width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+    .video.thumb .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 84px; height: 84px; border-radius: 50%; background: rgba(255,255,255,.92); border: 3px solid var(--ink); display: grid; place-items: center; font-size: 30px; padding-left: 6px; box-shadow: 0 5px 0 var(--ink); }
+    .video.thumb .soon { position: absolute; left: 16px; bottom: 14px; font-family: var(--pixel); font-weight: 700; font-size: 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; }
+    .ctxlead { font-size: 17px; background: var(--paper); border-left: 6px solid var(--pink); border-radius: 0 12px 12px 0; padding: 12px 16px; margin: 8px 0 16px; }
     .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 18px 20px; box-shadow: 0 5px 0 var(--ink); }
     .grid { display: grid; gap: 16px; }
     .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -222,6 +227,7 @@
       figure, .card, tr, .steps li, .timeline li { break-inside: avoid; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .printlink { display: inline !important; }
+      footer { margin-top: 20px; padding: 12px 0; break-inside: avoid; }
     }
     .printlink { display: none; font-size: 12px; }
   </style>
@@ -237,7 +243,7 @@
     <div class="btns">
       <a class="btn pink" href="https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/" target="_blank" rel="noopener">▶ 웹앱 열기</a>
       <a class="btn" href="#video">실사용 영상</a>
-      <span class="printlink">웹앱: https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/</span>
+      <span class="printlink">웹앱 링크: <a href="https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/">https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/</a></span>
     </div>
     <div class="heroimg"><img src="img/intro.jpg" alt="첫 화면. 교실에 뚜뚜·와와·빠빠·까까 네 캐릭터가 서 있다." /></div>
   </div>
@@ -304,10 +310,11 @@
         <figure><img src="img/char-kka.png" alt="까까 캐릭터 얼굴" />까까</figure>
       </div>
       <p>고등학교 때부터 친구인 우리 넷. 뚜뚜는 애정을 직진으로 표현하고, 와와·빠빠·까까는 장난과 욕으로 받아친다. 캐릭터의 머리 모양과 옷, 버릇까지 넷에게서 가져왔다.</p>
+      <p class="ctxlead">지금 우리는 서로 떨어져 <strong>카톡으로만</strong> 이야기한다. 답이 늦거나 짧으면 <mark>서운해지고</mark>, 말투를 다르게 읽어서 <mark>어긋나고</mark>, 그러다 보면 먼저 말을 걸기가 <mark>어색해진다</mark>. 뚜와빠까 키우기는 바로 그 순간에 쓴다.</p>
       <div class="grid g3 ctx">
-        <div class="card"><h4>언제</h4><p>쉬는 시간, 지하철, 자기 전. 혼자 있는 1~2분.</p></div>
-        <div class="card"><h4>어디서</h4><p>서로 다른 곳에서 각자의 폰으로. 같은 교실이 공유돼서 누가 다녀갔는지 남는다.</p></div>
-        <div class="card"><h4>어떤 상태로</h4><p>얼굴이 카메라에 보이게. 소리를 낼 수 있으면 후후·박수, 조용해야 하면 닦기·기울이기.</p></div>
+        <div class="card"><h4>언제</h4><p>카톡 답이 늦거나 짧아서 서운할 때. 대화가 끊겨 며칠째 조용할 때. 먼저 말을 걸고 싶은데 뭐라고 해야 할지 모를 때.</p></div>
+        <div class="card"><h4>어디서</h4><p>서로 다른 곳에서 각자의 폰으로. 만나서 풀 수 없는 거리라서, 쉬는 시간이나 자기 전 1~2분이면 된다.</p></div>
+        <div class="card"><h4>어떤 상태로</h4><p>서운하거나 서먹해서 말로 꺼내기 어려운 상태. 얼굴만 카메라에 보이면, 앱이 웃긴 영상과 카톡 한 줄을 핑계로 만들어 준다.</p></div>
       </div>
     </div>
   </section>
@@ -334,51 +341,51 @@
       <div class="eyebrow">SCREENS</div>
       <h2>화면</h2>
       <div class="grid g2">
-        <figure class="shot"><a href="img/school.jpg" target="_blank"><img src="img/school.jpg" alt="교실" loading="lazy" /></a><figcaption><b>교실</b>지금 켜 있는 친구는 "접속 중". 같이 박수 치면 하이파이브.</figcaption></figure>
-        <figure class="shot"><a href="img/panel.jpg" target="_blank"><img src="img/panel.jpg" alt="친구 캐릭터 돌보기" loading="lazy" /></a><figcaption><b>친구 캐릭터 돌보기</b>밥 · 청결 · 하트 3칸. 하트 채우기는 게임, 노란 버튼은 카톡.</figcaption></figure>
+        <figure class="shot"><a href="img/school.jpg" target="_blank"><img src="img/school.jpg" alt="교실" /></a><figcaption><b>교실</b>지금 켜 있는 친구는 "접속 중". 같이 박수 치면 하이파이브.</figcaption></figure>
+        <figure class="shot"><a href="img/panel.jpg" target="_blank"><img src="img/panel.jpg" alt="친구 캐릭터 돌보기" /></a><figcaption><b>친구 캐릭터 돌보기</b>밥 · 청결 · 하트 3칸. 하트 채우기는 게임, 노란 버튼은 카톡.</figcaption></figure>
       </div>
       <h3>미니 게임</h3>
       <div class="grid g2">
-        <figure class="shot"><a href="img/real-board.jpg" target="_blank"><img src="img/real-board.jpg" alt="칠판 지우기 플레이 화면" loading="lazy" /></a><figcaption><b>칠판 지우기 · 손으로 닦기</b>선생님이 돌아보면 얼음.</figcaption></figure>
-        <figure class="shot"><a href="img/real-ramen.jpg" target="_blank"><img src="img/real-ramen.jpg" alt="컵라면 식히기 플레이 화면" loading="lazy" /></a><figcaption><b>컵라면 식히기 · 후후 불기</b>너무 세게 불면 엎어진다.</figcaption></figure>
-        <figure class="shot"><a href="img/real-mosquito.jpg" target="_blank"><img src="img/real-mosquito.jpg" alt="모기 잡기 플레이 화면" loading="lazy" /></a><figcaption><b>모기 잡기 · 박수</b>조준 원 안에서 짝!</figcaption></figure>
-        <figure class="shot"><a href="img/real-chalk.jpg" target="_blank"><img src="img/real-chalk.jpg" alt="분필 피하기 플레이 화면" loading="lazy" /></a><figcaption><b>분필 피하기 · 고개 기울이기</b>날아오는 분필을 고개로 피한다.</figcaption></figure>
+        <figure class="shot"><a href="img/real-board.jpg" target="_blank"><img src="img/real-board.jpg" alt="칠판 지우기 플레이 화면" /></a><figcaption><b>칠판 지우기 · 손으로 닦기</b>선생님이 돌아보면 얼음.</figcaption></figure>
+        <figure class="shot"><a href="img/real-ramen.jpg" target="_blank"><img src="img/real-ramen.jpg" alt="컵라면 식히기 플레이 화면" /></a><figcaption><b>컵라면 식히기 · 후후 불기</b>너무 세게 불면 엎어진다.</figcaption></figure>
+        <figure class="shot"><a href="img/real-mosquito.jpg" target="_blank"><img src="img/real-mosquito.jpg" alt="모기 잡기 플레이 화면" /></a><figcaption><b>모기 잡기 · 박수</b>조준 원 안에서 짝!</figcaption></figure>
+        <figure class="shot"><a href="img/real-chalk.jpg" target="_blank"><img src="img/real-chalk.jpg" alt="분필 피하기 플레이 화면" /></a><figcaption><b>분필 피하기 · 고개 기울이기</b>날아오는 분필을 고개로 피한다.</figcaption></figure>
       </div>
       <h3>같은 장면, 받는 사람 버전</h3>
       <div class="vrow">
-        <figure class="shot"><a href="img/real-result.jpg" target="_blank"><img src="img/real-result.jpg" alt="게임이 끝나고 보내기 전 화면" loading="lazy" /></a><figcaption><b>보내기 전 · 내 화면은 원본</b>게임이 끝나면 찍힌 한 판을 친구에게 보낸다.</figcaption></figure>
+        <figure class="shot"><a href="img/real-result.jpg" target="_blank"><img src="img/real-result.jpg" alt="게임이 끝나고 보내기 전 화면" /></a><figcaption><b>보내기 전 · 내 화면은 원본</b>게임이 끝나면 찍힌 한 판을 친구에게 보낸다.</figcaption></figure>
         <div class="varrow">→</div>
         <div class="vgroup love">
           <div class="vlabel">💗 사랑 버전 <span>뚜뚜가 받을 때</span></div>
           <div class="grid g2">
-            <figure class="shot"><a href="img/real-love-crown.jpg" target="_blank"><img src="img/real-love-crown.jpg" alt="사랑 버전: 왕관, 하트, 날개, 미니 뚜뚜" loading="lazy" /></a></figure>
-            <figure class="shot"><a href="img/real-love-rainbow.jpg" target="_blank"><img src="img/real-love-rainbow.jpg" alt="사랑 버전: 무지개 왕관과 하트 눈" loading="lazy" /></a></figure>
+            <figure class="shot"><a href="img/real-love-crown.jpg" target="_blank"><img src="img/real-love-crown.jpg" alt="사랑 버전: 왕관, 하트, 날개, 미니 뚜뚜" /></a></figure>
+            <figure class="shot"><a href="img/real-love-rainbow.jpg" target="_blank"><img src="img/real-love-rainbow.jpg" alt="사랑 버전: 무지개 왕관과 하트 눈" /></a></figure>
           </div>
         </div>
       </div>
       <div class="vgroup fun" style="margin-top:16px">
         <div class="vlabel">🤣 웃긴 버전 <span>와와 · 빠빠 · 까까가 받을 때</span></div>
         <div class="grid g3">
-          <figure class="shot"><a href="img/real-funny-glasses.jpg" target="_blank"><img src="img/real-funny-glasses.jpg" alt="웃긴 버전: 얼굴이 휘고 코 위에 안경" loading="lazy" /></a></figure>
-          <figure class="shot"><a href="img/real-funny-yellow.jpg" target="_blank"><img src="img/real-funny-yellow.jpg" alt="웃긴 버전: 뚜뚜가 보낸 영상" loading="lazy" /></a></figure>
-          <figure class="shot"><a href="img/real-funny-clap.jpg" target="_blank"><img src="img/real-funny-clap.jpg" alt="웃긴 버전: 박수 치는 장면" loading="lazy" /></a></figure>
+          <figure class="shot"><a href="img/real-funny-glasses.jpg" target="_blank"><img src="img/real-funny-glasses.jpg" alt="웃긴 버전: 얼굴이 휘고 코 위에 안경" /></a></figure>
+          <figure class="shot"><a href="img/real-funny-yellow.jpg" target="_blank"><img src="img/real-funny-yellow.jpg" alt="웃긴 버전: 뚜뚜가 보낸 영상" /></a></figure>
+          <figure class="shot"><a href="img/real-funny-clap.jpg" target="_blank"><img src="img/real-funny-clap.jpg" alt="웃긴 버전: 박수 치는 장면" /></a></figure>
         </div>
       </div>
       <h3>자라기 · 특별한 순간</h3>
       <div class="grid g3">
-        <figure class="shot"><a href="img/henshin.jpg" target="_blank"><img src="img/henshin.jpg" alt="변신" loading="lazy" /></a><figcaption><b>변신</b>하트 세 칸이 차면 후광과 함께 다음 학년으로.</figcaption></figure>
-        <figure class="shot"><a href="img/sulk.jpg" target="_blank"><img src="img/sulk.jpg" alt="뚜뚜 삐짐" loading="lazy" /></a><figcaption><b>뚜뚜 삐짐</b>고개를 홱 돌리면 친구들 교실에 먹구름.</figcaption></figure>
-        <figure class="shot"><a href="img/roof.jpg" target="_blank"><img src="img/roof.jpg" alt="옥상 산타 보스전" loading="lazy" /></a><figcaption><b>옥상 산타 보스전</b>뚜뚜 생일에 넷이 모이는 날.</figcaption></figure>
+        <figure class="shot"><a href="img/henshin.jpg" target="_blank"><img src="img/henshin.jpg" alt="변신" /></a><figcaption><b>변신</b>하트 세 칸이 차면 후광과 함께 다음 학년으로.</figcaption></figure>
+        <figure class="shot"><a href="img/sulk.jpg" target="_blank"><img src="img/sulk.jpg" alt="뚜뚜 삐짐" /></a><figcaption><b>뚜뚜 삐짐</b>고개를 홱 돌리면 친구들 교실에 먹구름.</figcaption></figure>
+        <figure class="shot"><a href="img/roof.jpg" target="_blank"><img src="img/roof.jpg" alt="옥상 산타 보스전" /></a><figcaption><b>옥상 산타 보스전</b>뚜뚜 생일에 넷이 모이는 날.</figcaption></figure>
       </div>
       <h3>카톡으로 이어지기</h3>
       <div class="grid g3">
-        <figure class="shot"><a href="img/talk-offer.jpg" target="_blank"><img src="img/talk-offer.jpg" alt="카톡으로도 말해 줄까 카드" loading="lazy" /></a><figcaption><b>영상 보낸 직후</b>"카톡으로도 말해 줄까?"</figcaption></figure>
-        <figure class="shot"><a href="img/snap.jpg" target="_blank"><img src="img/snap.jpg" alt="캡처한 장면" loading="lazy" /></a><figcaption><b>캡처해서 카톡</b>웃긴 장면을 바로 사진으로.</figcaption></figure>
-        <figure class="shot"><a href="img/talk-arrive.jpg" target="_blank"><img src="img/talk-arrive.jpg" alt="카톡 링크로 들어왔을 때" loading="lazy" /></a><figcaption><b>카톡 보고 들어오면</b>둘 다 하트 +30.</figcaption></figure>
+        <figure class="shot"><a href="img/talk-offer.jpg" target="_blank"><img src="img/talk-offer.jpg" alt="카톡으로도 말해 줄까 카드" /></a><figcaption><b>영상 보낸 직후</b>"카톡으로도 말해 줄까?"</figcaption></figure>
+        <figure class="shot"><a href="img/snap.jpg" target="_blank"><img src="img/snap.jpg" alt="캡처한 장면" /></a><figcaption><b>캡처해서 카톡</b>웃긴 장면을 바로 사진으로.</figcaption></figure>
+        <figure class="shot"><a href="img/talk-arrive.jpg" target="_blank"><img src="img/talk-arrive.jpg" alt="카톡 링크로 들어왔을 때" /></a><figcaption><b>카톡 보고 들어오면</b>둘 다 하트 +30.</figcaption></figure>
       </div>
       <div class="phones" style="margin-top:16px">
-        <figure class="shot"><a href="img/m-school.jpg" target="_blank"><img src="img/m-school.jpg" alt="폰 화면 교실" loading="lazy" /></a><figcaption><b>폰 세로 화면</b></figcaption></figure>
-        <figure class="shot"><a href="img/m-panel.jpg" target="_blank"><img src="img/m-panel.jpg" alt="폰 화면 돌보기" loading="lazy" /></a><figcaption><b>폰 돌보기 패널</b></figcaption></figure>
+        <figure class="shot"><a href="img/m-school.jpg" target="_blank"><img src="img/m-school.jpg" alt="폰 화면 교실" /></a><figcaption><b>폰 세로 화면</b></figcaption></figure>
+        <figure class="shot"><a href="img/m-panel.jpg" target="_blank"><img src="img/m-panel.jpg" alt="폰 화면 돌보기" /></a><figcaption><b>폰 돌보기 패널</b></figcaption></figure>
       </div>
     </div>
   </section>
@@ -415,8 +422,8 @@
             <li>"영상 보냈다 웃기니까 봐라" + 링크</li>
           </ul>
         </div>
-        <figure class="shot phone"><a href="img/chat-1.jpg" target="_blank"><img src="img/chat-1.jpg" alt="단톡방 캡처 1: 게임 화면 캡처를 주고받는 대화" loading="lazy" /></a></figure>
-        <figure class="shot phone"><a href="img/chat-2.jpg" target="_blank"><img src="img/chat-2.jpg" alt="단톡방 캡처 2: 와이거뭐야, 카톡 링크 메시지" loading="lazy" /></a></figure>
+        <figure class="shot phone"><a href="img/chat-1.jpg" target="_blank"><img src="img/chat-1.jpg" alt="단톡방 캡처 1: 게임 화면 캡처를 주고받는 대화" /></a></figure>
+        <figure class="shot phone"><a href="img/chat-2.jpg" target="_blank"><img src="img/chat-2.jpg" alt="단톡방 캡처 2: 와이거뭐야, 카톡 링크 메시지" /></a></figure>
       </div>
 
       <h3>카톡을 여는 핑계 (게임 규칙 안에 있음)</h3>
@@ -442,14 +449,15 @@
       <div class="eyebrow">IN USE</div>
       <h2>실사용 영상</h2>
       <!--
-        ▼ 영상 넣는 법: 아래 <div class="video"> … </div> 안의 <div class="in"> … </div> 를 지우고 하나를 넣기
+        ▼ 영상 넣는 법: 아래 <div class="video thumb"> … </div> 안의 img · play 두 줄을 지우고 하나를 넣기
           유튜브:  <iframe src="https://www.youtube.com/embed/영상ID" allowfullscreen></iframe>
           비메오:  <iframe src="https://player.vimeo.com/video/영상ID" allowfullscreen></iframe>
           파일:    <video src="영상파일.mp4" controls playsinline></video>
       -->
-      <div class="video">
-        <div class="in">실사용 영상 들어갈 자리<small>넷이 각자의 자리에서 쓰는 모습 + 화면 녹화</small></div>
+      <div class="video thumb">
+        <iframe src="https://www.youtube.com/embed/WNSofnjVhHU" title="뚜와빠까 키우기 실사용 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
+      <p class="printlink">실사용 영상: <a href="https://youtu.be/WNSofnjVhHU">https://youtu.be/WNSofnjVhHU</a></p>
     </div>
   </section>
 
@@ -477,7 +485,7 @@
       <a class="btn pink" href="https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/" target="_blank" rel="noopener">▶ 웹앱 열기</a>
       <a class="btn" href="#">↑ 처음으로</a>
     </div>
-    <div class="muted">크롬에서 열고 카메라·마이크를 허용해 주세요.</div>
+    <div class="muted noprint">크롬에서 열고 카메라·마이크를 허용해 주세요.</div>
   </div>
 </footer>
 </body>
