@@ -23,7 +23,8 @@ const Recorder = {
         const tracks = [...Sensors.stream.getVideoTracks()];
         if (Sensors.micStream) tracks.push(...Sensors.micStream.getAudioTracks());
         const stream = new MediaStream(tracks);
-        const types = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+        // mp4(H.264)를 먼저: 아이폰·안드로이드·노트북 어디서 찍어도 서로 틀 수 있게
+        const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1,opus", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"];
         const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t)) || "";
         rec = new MediaRecorder(stream, Object.assign(mimeType ? { mimeType } : {}, {
           videoBitsPerSecond: CONFIG.clip.videoBps, audioBitsPerSecond: CONFIG.clip.audioBps,

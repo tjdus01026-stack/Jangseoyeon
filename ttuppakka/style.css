@@ -506,7 +506,7 @@ button, .btn, .tag, .tape, .sitem, .gcard, .member, .nearbtns button { touch-act
   .camfix { right: 8px; top: calc(54px + env(safe-area-inset-top)); }
   #toasts { top: calc(62px + env(safe-area-inset-top)); width: 92vw; }
   .toast { font-size: 16px; padding: 8px 14px; text-align: center; }
-  .together { top: calc(52px + env(safe-area-inset-top)); flex-wrap: wrap; justify-content: center; width: 70vw; gap: 4px; }
+  .together { top: calc(102px + env(safe-area-inset-top)); flex-wrap: wrap; justify-content: center; width: 70vw; gap: 4px; }
   .together .p { font-size: 13px; }
 
   /* 처음 화면 */

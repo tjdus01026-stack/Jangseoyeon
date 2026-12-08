@@ -31,16 +31,26 @@ const Store = {
     const params = new URLSearchParams(location.search);
     if (params.get("me") && memberById(params.get("me"))) this.settings.me = params.get("me");
 
-    if (FIREBASE_CONFIG.apiKey && window.firebase) {
+    if (FIREBASE_CONFIG.apiKey && window.firebase && !params.has("local")) {
       try {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        // 익명 로그인 (규칙: 로그인한 기기만 읽고 씀)
+        await Promise.race([
+          firebase.auth().signInAnonymously(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("로그인 시간 초과")), 12000)),
+        ]);
         this.fs = firebase.firestore();
+        this.root = this.fs.collection("tpk").doc("school");
         this.mode = "firebase";
+        // 먼저 지금 상태를 다 불러온 다음에 (안 그러면 친구들 캐릭터를 처음 상태로 덮어씀)
+        await this._loadFirebase();
         this._watchFirebase();
         await this._ensureDefaults();
         return;
       } catch (e) {
         console.warn("Firebase 연결 실패 → 이 브라우저에만 저장합니다", e);
+        this.fbError = (e && (e.code || e.message)) || "연결 실패";
+        this.mode = "local";
       }
     }
     this.mode = "local";
@@ -305,7 +315,7 @@ const Store = {
   async damageRaid(id, amount, attacker) {
     if (this.mode === "firebase") {
       const FV = firebase.firestore.FieldValue;
-      await this.fs.collection("raids").doc(id).update({ hp: FV.increment(-amount), attackers: FV.arrayUnion(attacker) });
+      await this._col("raids").doc(id).update({ hp: FV.increment(-amount), attackers: FV.arrayUnion(attacker) });
     } else {
       const r = await this._get("raids", id);
       if (!r) return;
@@ -326,16 +336,62 @@ const Store = {
     localStorage.removeItem(this.SKEY);
   },
 
+  // 넷이 쓰는 교실을 처음 상태로 (테스트 기록 지우기)
+  async resetShared() {
+    if (this.mode !== "firebase") return;
+    for (const name of ["pets", "players", "videos", "raids", "clips"]) {
+      const s = await this._col(name).get();
+      for (const d of s.docs) {
+        if (name === "clips") { const ps = await d.ref.collection("parts").get(); for (const x of ps.docs) await x.ref.delete(); }
+        await d.ref.delete();
+      }
+    }
+    this._clipCache.clear();
+  },
+
   // ================= 내부: Firebase =================
+  //   경로: tpk/school/{pets|players|videos|clips|raids}/{id}
+  //   영상(dataURL)은 문서 하나 한도(1MB)를 넘을 수 있어서 clips/{id}/parts/{0,1,2…}로 잘라 저장
+  _col(name) {
+    return this.root.collection(name);
+  },
+  async _loadFirebase() {
+    const [pets, players, raids, videos] = await Promise.all([
+      this._col("pets").get(), this._col("players").get(), this._col("raids").get(),
+      this._col("videos").orderBy("createdAt").limitToLast(300).get(),
+    ]);
+    pets.docs.forEach((d) => (this.pets[d.id] = d.data()));
+    players.docs.forEach((d) => (this.players[d.id] = d.data()));
+    this.raids = raids.docs.map((d) => d.data());
+    this.videos = videos.docs.map((d) => d.data());
+  },
   _watchFirebase() {
-    const col = (name, fn) => this.fs.collection(name).onSnapshot((s) => { fn(s.docs.map((d) => d.data())); this._emit(); });
+    const col = (name, fn) => this._col(name).onSnapshot((s) => { fn(s.docs.map((d) => d.data())); this._emit(); }, (e) => console.warn(name, e));
     col("pets", (a) => a.forEach((p) => (this.pets[p.id] = p)));
     col("players", (a) => a.forEach((p) => (this.players[p.id] = p)));
     col("raids", (a) => (this.raids = a));
-    this.fs.collection("videos").orderBy("createdAt").limitToLast(300).onSnapshot((s) => {
+    this._col("videos").orderBy("createdAt").limitToLast(300).onSnapshot((s) => {
       this.videos = s.docs.map((d) => d.data());
       this._emit();
-    });
+    }, (e) => console.warn("videos", e));
+  },
+  CHUNK: 700000,
+  async _putClipFB(clip) {
+    const { data, ...meta } = clip;
+    const str = data || "";
+    const n = Math.max(1, Math.ceil(str.length / this.CHUNK));
+    const ref = this._col("clips").doc(clip.id);
+    for (let i = 0; i < n; i++) await ref.collection("parts").doc(String(i)).set({ i, d: str.slice(i * this.CHUNK, (i + 1) * this.CHUNK) });
+    await ref.set(clean(Object.assign(meta, { parts: n }))); // 조각을 다 올린 다음에 '다 됐음'
+  },
+  async _getClipFB(id) {
+    const ref = this._col("clips").doc(id);
+    const d = await ref.get();
+    if (!d.exists) return null;
+    const meta = d.data();
+    const ps = await ref.collection("parts").get();
+    const parts = ps.docs.map((x) => x.data()).sort((a, b) => a.i - b.i);
+    return Object.assign({}, meta, { data: parts.map((x) => x.d).join("") });
   },
 
   // ================= 내부: 공통 =================
@@ -343,18 +399,22 @@ const Store = {
     if (this.mode === "local") await this._loadLocal();
   },
   async _put(col, obj) {
-    if (this.mode === "firebase") return this.fs.collection(col).doc(obj.id).set(clean(obj));
+    if (this.mode === "firebase") {
+      if (col === "clips") return this._putClipFB(obj);
+      return this._col(col).doc(obj.id).set(clean(obj));
+    }
     this._wseq = (this._wseq || 0) + 1;
     return this._idb(col, "readwrite", (s) => s.put(clean(obj)));
   },
   async _patch(col, id, patch) {
-    if (this.mode === "firebase") return this.fs.collection(col).doc(id).update(patch);
+    if (this.mode === "firebase") return this._col(col).doc(id).update(patch);
     const o = await this._get(col, id);
     if (o) await this._put(col, Object.assign(o, patch));
   },
   async _get(col, id) {
     if (this.mode === "firebase") {
-      const d = await this.fs.collection(col).doc(id).get();
+      if (col === "clips") return this._getClipFB(id);
+      const d = await this._col(col).doc(id).get();
       return d.exists ? d.data() : null;
     }
     return this._idb(col, "readonly", (s) => s.get(id));

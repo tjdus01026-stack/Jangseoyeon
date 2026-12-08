@@ -16,6 +16,7 @@ function setup() {
     UI.init();
     Game.go(Store.me ? "intro" : "intro");
     booted = true;
+    if (Store.fbError) setTimeout(() => UI.toast("친구들이랑 연결이 안 됐어 · 지금은 이 기기에만 저장돼"), 1500);
   });
 }
 

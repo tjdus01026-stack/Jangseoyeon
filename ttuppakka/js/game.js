@@ -323,7 +323,7 @@ const Game = {
     p.style.zIndex = 50;
     this._set = p;
     UI.root.appendChild(p);
-    p.innerHTML = `<h2>설정</h2><p class="sub">저장: ${Store.mode === "firebase" ? "Firebase (넷이 각자 기기에서 같은 학교)" : "이 브라우저에만 (혼자 시연용)"}</p>`;
+    p.innerHTML = `<h2>설정</h2><p class="sub">저장: ${Store.mode === "firebase" ? "넷이 같이 쓰는 교실 (Firebase 연결됨)" : Store.fbError ? "연결 안 됨 → 이 기기에만 저장 중 (" + Store.fbError + ")" : "이 브라우저에만 (혼자 시연용)"}</p>`;
     const row = (title) => {
       const r = document.createElement("div");
       r.style.margin = "10px 0";
@@ -331,7 +331,10 @@ const Game = {
       p.appendChild(r);
       return r;
     };
-    const r1 = row("나는 누구? (한 기기로 시연할 때 바꿔 가며)");
+    // 넷이 같이 쓰는 중이면 시연용 버튼(코인·시간·하트 조작, 교실 지우기)은 주소 끝에 ?demo 붙였을 때만
+    const demo = Store.mode !== "firebase" || /[?&]demo/.test(location.search);
+    const drow = (title) => (demo ? row(title) : document.createElement("div"));
+    const r1 = row(Store.mode === "firebase" ? "나는 누구? (이 기기 주인)" : "나는 누구? (한 기기로 시연할 때 바꿔 가며)");
     CONFIG.members.forEach((m) =>
       UI.button(m.name, () => { Store.setMe(m.id); this._closeSet(); this.go("school", {}, true); }, "small " + (Store.settings.me === m.id ? "on" : ""), r1)
     );
@@ -342,14 +345,14 @@ const Game = {
     const r2b = row(`🎤 마이크 감도 (후후·박수) : ${Sensors.micGain.toFixed(2)}배`);
     UI.button("➕ 더 잘 잡히게", () => { Sensors.setMicGain(Sensors.micGain * 1.5); this._closeSet(); this.openSettings(); }, "small", r2b);
     UI.button("➖ 덜 민감하게", () => { Sensors.setMicGain(Sensors.micGain / 1.5); this._closeSet(); this.openSettings(); }, "small", r2b);
-    const r3 = row("시연용");
+    const r3 = drow("시연용");
     UI.button("⏩ 시간 6시간 빨리 감기", () => { Store.settings.timeShift += 6 * 3600000; Store.saveSettings(); this._closeSet(); this.go("school"); }, "small", r3);
     UI.button("🪙 코인 +100", async () => { await Store.addCoins(Store.me.id, 100); this._closeSet(); this.go(this.name); }, "small", r3);
     UI.button("🎅 산타 레이드 열기", async () => { await this.ensureRaid(true); this._closeSet(); this.go("school"); }, "small", r3);
-    const r3b = row(`👯 친구 접속 흉내 (같이 있음 · 하이파이브 시연) : ${Store.settings.fake ? memberById(Store.settings.fake).name : "끔"}`);
+    const r3b = drow(`👯 친구 접속 흉내 (같이 있음 · 하이파이브 시연) : ${Store.settings.fake ? memberById(Store.settings.fake).name : "끔"}`);
     CONFIG.members.filter((m) => m.id !== (Store.me && Store.me.id)).forEach((m) =>
       UI.button(m.name, () => { Store.settings.fake = Store.settings.fake === m.id ? null : m.id; Store.saveSettings(); this._closeSet(); this.go(this.name); }, "small " + (Store.settings.fake === m.id ? "on" : ""), r3b));
-    const r3c = row("시연용 상태 만들기");
+    const r3c = drow("시연용 상태 만들기");
     UI.button("💔 하트 칸 비우기 (손짓 보기)", async () => {
       for (const m of CONFIG.members) { const h = Object.assign({}, Store.pet(m.id).hearts); for (const f of Object.keys(h)) h[f] = 20; await Store.patchPet(m.id, { hearts: h, at: Store.now(), hunger: Store.pet(m.id).hunger, clean: Store.pet(m.id).clean }); }
       this._closeSet(); this.go("school");
@@ -364,6 +367,14 @@ const Game = {
       UI.button("이 기기 데이터 전부 지우기", async () => {
         if (!confirm("캐릭터, 코인, 영상이 전부 지워져요.")) return;
         await Store.resetLocal();
+        location.reload();
+      }, "small red", r4);
+    else if (demo)
+      UI.button("모두의 교실 처음부터 (테스트 기록 지우기)", async () => {
+        if (!confirm("넷이 같이 쓰는 교실이 처음 상태로 돌아가요. 캐릭터, 코인, 영상, 쪽지가 모든 기기에서 지워지고 되돌릴 수 없어요.")) return;
+        if (!confirm("정말 지울까? 친구들이 이미 쓰고 있으면 걔네 기록도 사라져.")) return;
+        UI.toast("지우는 중…", 4000);
+        await Store.resetShared();
         location.reload();
       }, "small red", r4);
     UI.button("닫기", () => this._closeSet(), "small", r4);
