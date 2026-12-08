@@ -83,9 +83,10 @@ Game.register("locker", {
         const a = document.createElement("a");
         a.textContent = "💾 사진 저장";
         a.className = "btn small white";
-        a.download = `뚜빠까-단체사진-${new Date(Store.weekStart()).toISOString().slice(0, 10)}.png`;
+        a.download = `뚜와빠까-단체사진-${new Date(Store.weekStart()).toISOString().slice(0, 10)}.png`;
         a.href = cv.toDataURL("image/png");
         wrap.appendChild(a);
+        const sh = UI.button("단톡에 올리기", () => Talk.send("photo", { image: cv.toDataURL("image/jpeg", 0.9) }), "small pink talkbtn", wrap);
       });
     }
     const row = UI.el("div", "row", "", box);
@@ -102,7 +103,7 @@ Game.register("locker", {
     g.font = "bold 33px Galmuri11, sans-serif";
     g.textAlign = "center";
     const ws = new Date(Store.weekStart());
-    g.fillText(`${ws.getMonth() + 1}월 ${ws.getDate()}일 주 · 뚜빠까`, 400, 42);
+    g.fillText(`${ws.getMonth() + 1}월 ${ws.getDate()}일 주 · 뚜와빠까`, 400, 42);
     const cells = [[30, 80], [410, 80], [30, 330], [410, 330]];
     for (let i = 0; i < CONFIG.members.length; i++) {
       const m = CONFIG.members[i];

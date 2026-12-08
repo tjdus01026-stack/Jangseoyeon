@@ -43,6 +43,7 @@ const Recorder = {
       const s = { t: +t.toFixed(2), r: +m.roll.toFixed(1), b: +m.blow.toFixed(2) };
       if (m.hasFace && m.faceBox) s.f = { x: r3(m.faceBox.x), y: r3(m.faceBox.y), w: r3(m.faceBox.w), h: r3(m.faceBox.h) };
       if (m.hasFace && m.mouth) s.mo = { x: r3(m.mouth.x), y: r3(m.mouth.y) };
+      if (m.hasFace && m.feat) { const q = m.feat; s.e = [q.e1[0], q.e1[1], q.e2[0], q.e2[1]].map(r3); s.n = q.n.map(r3); s.c = [q.c1[0], q.c1[1], q.c2[0], q.c2[1]].map(r3); }
       if (Sensors.g.palms.length) s.p = Sensors.g.palms.map((p) => ({ x: r3(p.x), y: r3(p.y), s: r3(p.size) }));
       const ptr = Sensors.pointer();
       if (ptr.active && ptr.src !== "mouse") s.ptr = { x: r3(ptr.x), y: r3(ptr.y) };

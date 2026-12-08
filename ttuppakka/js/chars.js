@@ -328,6 +328,50 @@ function kidBody(m, L, o, t) {
     push(); translate(0, -62.5, 16.8); drawHeart(3.6, L.necklace); pop();
   }
   if (dirty > 0.2) for (let i = 0; i < 6 * dirty; i++) part(LP.ball, -16 + ((i * 37) % 32), -40 - ((i * 23) % 30), 15.5, 3, 3, 1, "#8a7a6a");
+  // ---- 학년 소품 (몸) ----
+  const wide = L.style === "bun" ? 1.12 : 1;
+  if (L.bag) { // 고2: 책가방 (등 뒤 + 앞으로 보이는 어깨끈)
+    bx(0, -50, -24 * wide, 32, 34, 14, L.bag);
+    bx(0, -44, -31.5 * wide, 24, 14, 2, shade(L.bag, 0.18)); // 앞주머니
+    bx(0, -67.5, -24 * wide, 14, 3, 6, shade(L.bag, -0.2)); // 손잡이
+    for (const k of [-1, 1]) {
+      push(); translate(k * 11 * wide, -58, 15.8); rotateZ(-k * 0.08); bx(0, 0, 0, 4.2, 26, 1.6, shade(L.bag, -0.12)); pop();
+      bx(k * 11 * wide, -71, 4, 4.2, 2, 22, shade(L.bag, -0.12)); // 어깨 위로 넘어가는 끈
+    }
+  }
+  if (L.blanket) { // 고3: 체크무늬 담요를 망토처럼 (어깨부터 등·옆을 감쌈)
+    const [c1, c2] = L.blanket, n = 14;
+    for (let i = 0; i < n; i++) {
+      const a = PI - 2.25 + (i / (n - 1)) * 4.5; // 등·옆을 감싸고 앞쪽만 열려 있음
+      const r = 25 * wide, flare = 1 + (i % 2) * 0.02;
+      push(); translate(Math.sin(a) * r * flare, -48, Math.cos(a) * r * 0.8 - 1); rotateY(a);
+      for (let j = 0; j < 4; j++) { push(); translate(0, -15 + j * 10, 0); rotateX(-0.06 * j); bx(0, 0, 0, 12.4, 10.2, 2.6, (i + j) % 2 ? c1 : c2); pop(); }
+      if (i % 2 === 0) bx(0, 23, 0.6, 3, 5, 1.4, c2); // 술 장식
+      pop();
+    }
+    // 어깨 위 + 앞에서 여민 두 자락 (가운데 매듭)
+    part(LP.ball, 0, -68, -1, 25 * wide, 7, 18, c1);
+    for (const k of [-1, 1]) { push(); translate(k * 9, -58, 17.4); rotateZ(k * 0.25); bx(0, 0, 0, 10, 18, 2.4, k > 0 ? c2 : c1); pop(); }
+    part(LP.ball, 0, -63, 19, 4.4, 3.8, 3, shade(c1, -0.15));
+  }
+  if (L.crossbag) { // 스무 살: 크로스백 (어깨에서 옆구리로 대각선 끈)
+    push(); translate(2, -52, 16.4); rotateZ(-0.72); bx(0, 0, 0, 2.6, 46, 1.2, shade(L.crossbag, -0.2)); pop();
+    push(); translate(17, -35, 12); rotateY(-0.5);
+    bx(0, 0, 0, 14, 11, 6, L.crossbag); bx(0, -3, 3.2, 14.4, 5, 0.8, shade(L.crossbag, -0.12)); part(LP.ball, 0, -0.5, 3.7, 1.4, 1.4, 0.8, "#d8c36a");
+    pop();
+  }
+}
+// 필승 머리띠 글씨 (빨간 글씨)
+let _pilTex = null;
+function pilseungTex() {
+  if (_pilTex) return _pilTex;
+  _pilTex = createGraphics(208, 60);
+  _pilTex.pixelDensity(1);
+  _pilTex.background("#ffffff");
+  _pilTex.fill("#e02a3a"); _pilTex.noStroke();
+  _pilTex.textAlign(CENTER, CENTER); _pilTex.textFont("Galmuri11"); _pilTex.textStyle(BOLD); _pilTex.textSize(44);
+  _pilTex.text("필승", 104, 32);
+  return _pilTex;
 }
 
 // ---------------------------------------------------------------
@@ -606,7 +650,8 @@ function drawKidHair(m, o, t) {
   const H = L.hair;
   const c = [0, -2, 0, 40, 38, 36.5]; // 머리띠 등 얹을 때 쓰는 가발 바깥 크기
   const tex = HairTex.get(H);
-  const hair = (geom) => { push(); noStroke(); texture(tex); model(geom); pop(); };
+  const skin = () => (KID_TINT ? fill(KID_TINT) : texture(tex)); // 변신 실루엣이면 하얗게
+  const hair = (geom) => { push(); noStroke(); skin(); model(geom); pop(); };
   hair(wigGeom(L.style));
   switch (L.style) {
     case "maknae": { // 단발 + 머리핀
@@ -626,8 +671,8 @@ function drawKidHair(m, o, t) {
       translate(p0[0] + n[0] * th, p0[1] + n[1] * th, p0[2] + n[2] * th);
       rotateX(Math.atan2(-n[2], -n[1])); // 위쪽(−y)이 머리 표면 바깥 방향을 보게
       rotateZ(Math.sin(t * 2.2) * 0.04);
-      push(); translate(0, -10, 0); scale(17, 14.5, 17); noStroke(); texture(tex); model(LP.ball); pop(); // 동그란 똥머리 (크게)
-      push(); translate(0, 0, 0); rotateX(HALF_PI); scale(13, 13, 7); noStroke(); texture(tex); torus(1, 0.32, 24, 10); pop(); // 밑동을 감은 다발
+      push(); translate(0, -10, 0); scale(17, 14.5, 17); noStroke(); skin(); model(LP.ball); pop(); // 동그란 똥머리 (크게)
+      push(); translate(0, 0, 0); rotateX(HALF_PI); scale(13, 13, 7); noStroke(); skin(); torus(1, 0.32, 24, 10); pop(); // 밑동을 감은 다발
       part(LP.cyl, 0, 2.4, 0, 10.2, 2.8, 10.2, L.acc); // 머리끈 (밑동에 살짝 보임)
       pop();
       break;
@@ -663,11 +708,61 @@ function drawKidHair(m, o, t) {
   }
   if (L.glasses) {
     const gz = headFrontZ(11, 3) + 2;
-    for (const k of [-1, 1]) { push(); translate(k * 11, 3, gz); noLights(); fill(L.glasses); torus(7.5, 1.1, 18, 6); pop(); }
+    for (const k of [-1, 1]) { push(); translate(k * 11, 3, gz); noLights(); fill(KID_TINT || L.glasses); torus(7.5, 1.1, 18, 6); pop(); }
     bx(0, 2, gz + 0.5, 6, 1.4, 1.2, L.glasses);
     for (const k of [-1, 1]) bx(k * 27, 1, 22, 1.2, 1.4, 22, L.glasses); // 안경다리
   }
   if (L.earrings) for (const k of [-1, 1]) { part(LP.ball, k * 34.5, 12, 1, 2.2, 2.2, 2.2, L.earrings); part(LP.ball, k * 34.5, 17, 1, 1.6, 2.8, 1.6, L.earrings); }
+  // ---- 학년 소품 (머리) ----
+  const T = (col) => KID_TINT || col;
+  if (L.bigBow) { // 고2 뚜뚜: 정수리 옆 커다란 리본
+    push(); translate(15, -37, -2); rotateZ(0.35 + Math.sin(t * 2.4) * 0.05); rotateX(-0.2);
+    part(LP.gem, -12, 0, 0, 15, 11, 7, L.bigBow); part(LP.gem, 12, 0, 0, 15, 11, 7, L.bigBow);
+    part(LP.ball, 0, 0, 2, 5.5, 5.5, 5.5, shade(L.bigBow, -0.18));
+    for (const k of [-1, 1]) { push(); translate(k * 4, 9, 0); rotateZ(k * 0.35); bx(0, 0, 0, 4, 14, 2, L.bigBow); pop(); }
+    pop();
+  }
+  if (L.phones) { // 고2 언니들: 머리 위로 넘긴 헤드폰
+    for (let i = 0; i <= 14; i++) {
+      const a = -1.5 + (i / 14) * 3.0;
+      push(); translate(Math.sin(a) * (c[3] + 2), c[1] - Math.cos(a) * (c[4] + 2), -2); rotateZ(a); bx(0, 0, 0, 7.5, 3.4, 7, L.phones); pop();
+    }
+    for (const k of [-1, 1]) {
+      push(); translate(k * 40, 4, -1); rotateZ(HALF_PI);
+      part(LP.cyl, 0, 0, 0, 10, 7, 10, L.phones);
+      part(LP.cyl, 0, k * 3.8, 0, 7.5, 1.2, 7.5, shade(L.phones, L.phones === "#ffffff" ? -0.12 : 0.25));
+      pop();
+    }
+  }
+  if (L.pilseung) { // 고3 수험생: 이마(앞머리 위)에 하얀 필승 머리띠 + 옆에 묶은 매듭
+    const by = -17, rr = 38.6, n = 26;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU;
+      push(); translate(Math.sin(a) * rr, by, Math.cos(a) * rr * 0.99); rotateY(a); bx(0, 0, 0, (TAU * rr) / n + 0.8, 5.6, 1.8, "#ffffff"); pop();
+    }
+    push(); translate(0, by, rr + 1.2); noStroke(); if (KID_TINT) fill(KID_TINT); else texture(pilseungTex()); plane(24, 6.4); pop();
+    push(); translate(-rr * 0.72, by + 1, -rr * 0.7); rotateY(-0.8);
+    part(LP.ball, 0, 0, 0, 3.6, 3.4, 3, "#ffffff");
+    for (const k of [-1, 1]) { push(); translate(0, 7, k * 3); rotateX(k * 0.35 + Math.sin(t * 3 + k) * 0.12); bx(0, 0, 0, 2, 13, 4, "#ffffff"); pop(); }
+    pop();
+  }
+  if (L.sunnies) { // 스무 살: 머리 위에 올린 선글라스
+    push(); translate(0, -31, 23); rotateX(-0.55);
+    for (const k of [-1, 1]) { part(LP.ball, k * 11, 0, 0, 8.5, 6.2, 2.2, L.sunnies); part(LP.ball, k * 11 - 2.5, -2, 1.4, 2.4, 1.2, 0.6, "#ffffff"); }
+    bx(0, -1.5, 0, 6, 1.6, 1.6, L.sunnies);
+    pop();
+  }
+  if (o.deco && o.deco.includes("catband")) { // 매점 꾸미기: 고양이 머리띠
+    for (let i = 0; i <= 10; i++) {
+      const a = -1.3 + (i / 10) * 2.6;
+      push(); translate(Math.sin(a) * (c[3] + 0.5), c[1] - Math.cos(a) * (c[4] + 0.5), 6); rotateZ(a); bx(0, 0, 0, 7, 3, 5, "#2b2b38"); pop();
+    }
+    for (const k of [-1, 1]) {
+      push(); translate(k * 20, -38, 6); rotateZ(k * 0.45);
+      part(LP.coneUp, 0, -6, 0, 9, 14, 4, "#2b2b38"); part(LP.coneUp, 0, -5, 1.8, 5, 9, 2, "#ff9fbc");
+      pop();
+    }
+  }
   if (o.party) {
     push(); translate(10, -48, 0); rotateZ(0.25);
     part(LP.coneUp, 0, 0, 0, 13, 26, 13, "#ff6b9a");
@@ -690,7 +785,7 @@ const FaceTex = {
   R: 384,
   cache: new Map(),
   get(m, L, mood, blink, blush) {
-    const key = [m.id, L.style, L.skin, L.hair, mood, blink ? 1 : 0, blush].join("|");
+    const key = [m.id, L.style, L.skin, L.hair, mood, blink ? 1 : 0, blush, L.tired ? 1 : 0].join("|");
     let img = this.cache.get(key);
     if (img) { this.cache.delete(key); this.cache.set(key, img); return img; } // 최근 사용 순서
     img = createImage(this.R, this.R);
@@ -742,6 +837,15 @@ const FaceTex = {
         if (blush > 0.6) for (let j = 0; j < 3; j++) line([[-3 + j * 3, -1.6], [-4.4 + j * 3, 1.6]], 0.7, "rgba(255,70,120,.9)");
       });
     }
+    // ---------- 다크서클 (고3 수험생) ----------
+    if (L.tired) for (const s of [-1, 1]) this.at(g, s * 11, 8.2, () => {
+      g.save(); g.scale(1, 0.42);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, 6.2);
+      gr.addColorStop(0, "rgba(120,90,140,.42)"); gr.addColorStop(1, "rgba(120,90,140,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 6.2, 0, TAU); g.fill();
+      g.restore();
+      curve(-4, 0.4, 0, 2.2, 4, 0.4, 0.6, "rgba(110,80,120,.55)");
+    });
     // ---------- 반창고 (빠빠) ----------
     if (L.style === "longZip") this.at(g, -19, 11, () => {
       g.save(); g.rotate(-0.4);
@@ -824,7 +928,7 @@ function drawKidFace(m, o, t) {
   const img = FaceTex.get(m, L, o.pucker ? mood + "-p" : mood, blink, blush);
   push();
   noStroke();
-  texture(img);
+  if (KID_TINT) fill(KID_TINT); else texture(img);
   model(HeadGeo.face);
   pop();
   const fz = (y) => headFrontZ(0, y); // 그 높이의 얼굴 앞면

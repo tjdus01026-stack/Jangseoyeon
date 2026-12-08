@@ -24,10 +24,20 @@ Game.register("shop", {
   _ui() {
     if (Game.name !== "shop") return;
     const box = UI.el("div", "shopbox", "");
+    // 칸 나누기: 밥 · 청결 · 마음 · 꾸미기 · 장난(언니만)
+    const cats = [["food", "밥"], ["clean", "청결"], ["heart", "마음"], ["deco", "꾸미기"], ["prank", "장난"]].filter(([c]) => c !== "prank" || !isMaknae(this.me.id));
+    const tabs = UI.el("div", "shoptabs", "", box);
     const grid = UI.el("div", "shopgrid", "", box);
+    const show = (cat) => {
+      this.cat = cat;
+      tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.c === cat));
+      grid.querySelectorAll(".sitem").forEach((b) => (b.style.display = b.dataset.c === cat ? "" : "none"));
+    };
+    for (const [c, nm] of cats) { const b = UI.el("button", "stab", nm, tabs); b.dataset.c = c; b.onclick = () => { SND.click && SND.click(); show(c); }; }
     for (const it of CONFIG.items.filter((x) => !x.prank || !isMaknae(this.me.id))) {
       const eff = it.prank ? "🧨 언니끼리 장난" : it.eff ? Object.entries(it.eff).map(([k, v]) => `${{ hunger: "밥", clean: "청결", heart: "하트" }[k]} +${v}`).join(" ") : "꾸미기";
       const c = UI.el("button", "sitem", `<span class="tx"><b>${it.name}</b><span class="eff">${eff}</span></span><span class="pr">🪙${it.price}</span>`, grid);
+      c.dataset.c = it.cat || "food";
       c.onclick = async () => {
         SND.init();
         if (!(await Store.buy(this.me.id, it))) {
@@ -43,6 +53,7 @@ Game.register("shop", {
         UI._coinEl && UI._coinEl.upd();
       };
     }
+    show(this.cat || "food");
     const row = UI.el("div", "row", "", box);
     UI.button("🏫 교실로", () => this._leave(), "white", row);
   },

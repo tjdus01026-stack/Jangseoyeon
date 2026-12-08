@@ -16,6 +16,78 @@
 //   raw   (내가 보낸 것) : 원본 그대로
 // =====================================================================
 
+// =====================================================================
+// FaceWarp — 웃긴 버전 얼굴 변형 (볼록·오목 거울처럼 얼굴 자체를 휘게)
+//   잘라 붙이는 방식이 아니라 픽셀을 끌어오는 방식이라 경계선·두 겹 눈썹이 안 생김
+//   효과 하나 = { x, y, rx, ry, k, mode, rot }
+//     mode 0: 볼록(k>0)·오목(k<0) / 1: 세로로 늘이기 / 2: 가로로 늘이기
+// =====================================================================
+const FaceWarp = {
+  MAX: 8,
+  cv: null, gl: null, ok: null,
+  _init(w, h) {
+    if (this.ok === false) return false;
+    if (!this.cv) {
+      this.cv = document.createElement("canvas");
+      const gl = this.cv.getContext("webgl", { preserveDrawingBuffer: true, premultipliedAlpha: false }) || this.cv.getContext("experimental-webgl");
+      if (!gl) { this.ok = false; return false; }
+      this.gl = gl;
+      const vs = `attribute vec2 a;varying vec2 v;void main(){v=vec2((a.x+1.0)*0.5,(1.0-a.y)*0.5);gl_Position=vec4(a,0.0,1.0);}`;
+      const fs = `precision highp float;
+uniform sampler2D T;uniform vec2 R;uniform vec4 A[${this.MAX}];uniform vec4 B[${this.MAX}];uniform int N;varying vec2 v;
+void main(){
+  vec2 p=v*R;
+  for(int i=0;i<${this.MAX};i++){
+    if(i>=N)break;
+    vec2 c=A[i].xy;vec2 rr=A[i].zw;float k=B[i].x;float m=B[i].y;float cs=B[i].z;float sn=B[i].w;
+    vec2 q=p-c;vec2 l=vec2(cs*q.x+sn*q.y,-sn*q.x+cs*q.y);
+    vec2 d=l/rr;float r2=dot(d,d);
+    if(r2<1.0){
+      float f=1.0-r2;f=f*f;float s=1.0-k*f;
+      if(m<0.5)l*=s;else if(m<1.5)l.y*=s;else l.x*=s;
+      p=c+vec2(cs*l.x-sn*l.y,sn*l.x+cs*l.y);
+    }
+  }
+  gl_FragColor=texture2D(T,clamp(p/R,vec2(0.0),vec2(1.0)));
+}`;
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      try {
+        const pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+        gl.useProgram(pr);
+        this.pr = pr;
+        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        this.u = { R: gl.getUniformLocation(pr, "R"), A: gl.getUniformLocation(pr, "A"), B: gl.getUniformLocation(pr, "B"), N: gl.getUniformLocation(pr, "N") };
+        this.ok = true;
+      } catch (e) { console.warn("FaceWarp", e); this.ok = false; return false; }
+    }
+    if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+    return true;
+  },
+  // src(캔버스)를 휘어서 같은 크기 캔버스로 돌려줌. 안 되면 null
+  apply(src, w, h, list) {
+    if (!list.length || !this._init(w, h)) return null;
+    const gl = this.gl, n = Math.min(this.MAX, list.length);
+    const A = new Float32Array(this.MAX * 4), B = new Float32Array(this.MAX * 4);
+    for (let i = 0; i < n; i++) {
+      const e = list[i], r = e.rot || 0;
+      A.set([e.x, e.y, Math.max(1, e.rx), Math.max(1, e.ry)], i * 4);
+      B.set([Math.max(-0.9, Math.min(0.75, e.k)), e.mode || 0, Math.cos(r), Math.sin(r)], i * 4);
+    }
+    gl.viewport(0, 0, w, h);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.uniform2f(this.u.R, w, h); gl.uniform4fv(this.u.A, A); gl.uniform4fv(this.u.B, B); gl.uniform1i(this.u.N, n);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return this.cv;
+  },
+};
+
 class VPlayer {
   constructor(clip, { theme = "raw", fromId, toId, w = 640, h = 480, audible = true, loop = false } = {}) {
     this.clip = clip || {};
@@ -42,7 +114,7 @@ class VPlayer {
     this.phase = theme === "love" ? "intro" : "play";
     this.phaseT = millis();
     this.ended = false;
-    this.fx = { bounce: 0, flash: 0, blush: 0, puff: 0, flyOff: 0, earFlap: 0, cymbal: 0, wiper: 0, doodles: new Set() };
+    this.fx = { bounce: 0, flash: 0, blush: 0, puff: 0, pop: 0, zoom: 0, head: 0, doodles: new Set() };
     this.deck = Stickers.deal(theme); // 이번에 붙을 스티커 (매번 랜덤)
     this.el.onended = () => this._onVideoEnd();
     const src = clip && clip.data ? fetch(clip.data).then((r) => r.blob()) : clip && clip.blob ? Promise.resolve(clip.blob) : null;
@@ -138,15 +210,40 @@ class VPlayer {
     const mouth = s && s.mo ? { x: s.mo.x * W, y: s.mo.y * H } : { x: F.cx, y: F.top + F.h * 0.78 };
     const roll = ((s ? s.r : 0) * Math.PI) / 180;
 
+    // ---- 웃긴 버전 줌인: 맞음·들킴 때 얼굴로 확, 끝 장면은 멈춘 채로 드라마틱 줌 ----
+    const funny = this.theme === "puppy" || this.theme === "frame";
+    let Z = 1, shx = 0, shy = 0;
+    if (funny) {
+      this.fx.zoom *= 0.93;
+      Z = 1 + 0.32 * this.fx.zoom;
+      if (this.theme === "puppy" && (this.phase === "outro" || this.phase === "end")) {
+        const k = this.phase === "end" ? 1 : smoothstep(0, 0.45, pt);
+        Z = Math.max(Z, 1 + 0.7 * k);
+        const sh = this.phase === "outro" ? Math.max(0, 1 - pt / 0.5) : 0;
+        shx = (Math.random() - 0.5) * 16 * sh; shy = (Math.random() - 0.5) * 16 * sh;
+      }
+      if (this.fx.zoom > 0.5) { shx += (Math.random() - 0.5) * 10 * this.fx.zoom; shy += (Math.random() - 0.5) * 10 * this.fx.zoom; }
+    }
     // ---- 영상 ----
     c.save();
+    this._zmap = null;
+    if (Z !== 1 || shx || shy) {
+      const zx = constrain(F.cx, W * 0.2, W * 0.8), zy = constrain(F.cy, H * 0.25, H * 0.75);
+      c.translate(zx + shx, zy + shy); c.scale(Z, Z); c.translate(-zx, -zy);
+      // 줌 뒤 얼굴 위치도 같이 옮김 (변형·스티커가 얼굴을 따라가게)
+      const mv = (x, y) => [zx + shx + (x - zx) * Z, zy + shy + (y - zy) * Z];
+      this._zmap = mv;
+      const [ncx, ncy] = mv(F.cx, F.cy), [, nt] = mv(F.cx, F.top), [mx, my] = mv(mouth.x, mouth.y);
+      F.cx = ncx; F.cy = ncy; F.top = nt; F.w *= Z; F.h *= Z;
+      mouth.x = mx; mouth.y = my;
+    }
     const bz = 1 + this.fx.bounce * 0.05;
     c.translate(W / 2, H / 2);
     c.scale(bz, 1 + this.fx.bounce * 0.025);
     c.translate(-W / 2, -H / 2);
     c.translate(W, 0);
     c.scale(-1, 1);
-    if (this.theme === "puppy") c.filter = "saturate(1.8) contrast(1.08) brightness(1.05)";
+    if (this.theme === "puppy") c.filter = "saturate(1.12) contrast(1.05) brightness(1.03)";
     if (this.theme === "love") c.filter = "saturate(1.1) brightness(1.06)";
     this._drawVid(c, W, H);
     if (this.theme === "love") {
@@ -163,7 +260,7 @@ class VPlayer {
     this.fx.bounce *= 0.85;
     if (this.theme === "raw") return;
     if (this.theme === "love") this._beauty(g, F, mouth, roll, t);
-    else if (this.deck && this.deck.warp) this._warp(g, F, roll, this.deck.warp, t);
+    else this._funnyWarp(g, F, mouth, roll, t, s);
     if (this.phase === "outro" || this.phase === "end") this.el.pause();
 
     // ---- 사건 처리 (한 번씩) ----
@@ -179,7 +276,7 @@ class VPlayer {
     if (this.theme === "love") this._love(g, t, s, F, mouth, roll);
     if (this.theme === "puppy") this._puppy(g, t, s, F, mouth, roll);
     if (this.theme === "frame") this._frame(g, t, s, F, mouth, roll);
-    Stickers.draw(this, g, t, F, mouth, roll);
+    Stickers.draw(this, g, t, this._eyeFrame(F, s), mouth, roll);
     this._drawParts(g);
 
     // 번쩍
@@ -285,31 +382,58 @@ class VPlayer {
     c.restore();
   }
 
-  // 🤣 웃긴 버전 얼굴 변형: 얼굴 부분만 떼어서 크게/길게/넓게 (가장자리 부드럽게 이어 붙임)
-  _warp(g, F, roll, kind, t) {
-    const c = g.drawingContext, W = this.W, H = this.H;
-    const f = this._fxCanvas();
-    const now = millis() / 1000;
-    const wob = 1 + Math.sin(now * 5) * 0.04 + this.fx.bounce * 0.12;
-    const [sx, sy] = kind === "bigHead" ? [1.45 * wob, 1.45 * wob] : kind === "longFace" ? [0.82, 1.55 * wob] : kind === "wideFace" ? [1.6 * wob, 0.82] : [0.62 * wob, 0.62 * wob];
-    const cx = F.cx, cy = F.cy - (kind === "bigHead" ? F.h * 0.1 : 0);
-    f.save();
-    f.clearRect(0, 0, W, H);
-    f.translate(cx, cy); f.rotate(roll); f.scale(sx, sy); f.rotate(-roll); f.translate(-cx, -cy);
-    f.drawImage(g.elt, 0, 0, W, H);
-    f.setTransform(1, 0, 0, 1, 0, 0);
-    f.globalCompositeOperation = "destination-in";
-    f.translate(cx, cy); f.rotate(roll); f.scale(sx, sy * (F.h / F.w) * 1.1);
-    const m = f.createRadialGradient(0, 0, F.w * 0.32, 0, 0, F.w * 0.66);
-    m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
-    f.fillStyle = m; f.beginPath(); f.arc(0, 0, F.w * 0.66, 0, TAU); f.fill();
-    f.restore();
-    if (kind === "tinyFace") { // 작아진 얼굴 뒤엔 원래 얼굴이 남지 않게 살짝 흐리게 덮기
-      c.save(); c.filter = "blur(14px)"; c.globalAlpha = 0.85;
-      c.drawImage(g.elt, F.cx - F.w * 0.7, F.cy - F.h * 0.7, F.w * 1.4, F.h * 1.4, F.cx - F.w * 0.7, F.cy - F.h * 0.7, F.w * 1.4, F.h * 1.4);
-      c.restore();
-    }
-    c.drawImage(this._fx, 0, 0);
+  // 스티커 기준 얼굴: 녹화 때 기록한 두 눈 위치에 맞춤 (안경·눈알 스티커가 진짜 눈 위에 오게)
+  _eyeFrame(F, s) {
+    if (!s || !s.e) return F;
+    const zm = this._zmap || ((x, y) => [x, y]);
+    const [ax, ay] = zm(s.e[0] * this.W, s.e[1] * this.H), [bx, by] = zm(s.e[2] * this.W, s.e[3] * this.H);
+    const dist = Math.hypot(bx - ax, by - ay);
+    if (dist < 8) return F;
+    const w = dist / 0.4, h = F.h * (w / F.w);
+    const cy = (ay + by) / 2 + 0.07 * h;
+    return { cx: (ax + bx) / 2, cy, w, h, top: cy - h / 2 };
+  }
+
+  // 🤣 웃긴 버전: 얼굴 자체를 휘기 (FaceWarp)
+  //   기본 변형 하나(영상마다 랜덤) + 동작에 따라: 후후=볼 빵빵 / 박수=눈 툭 / 갸웃=머리 뿅 / 닦기=얼굴 찌부
+  _funnyWarp(g, F, mouth, roll, t, s) {
+    const now = millis() / 1000, W = this.W, H = this.H;
+    const cs = Math.cos(roll), sn = Math.sin(roll);
+    const P = (dx, dy) => [F.cx + dx * cs - dy * sn, F.cy + dx * sn + dy * cs]; // 얼굴 기준 위치 → 화면
+    const L = [];
+    const add = (pt, rx, ry, k, mode = 0) => { if (Math.abs(k) > 0.01) L.push({ x: pt[0], y: pt[1], rx, ry, k, mode, rot: roll }); };
+    // 녹화 때 기록한 눈·코·볼 위치가 있으면 그걸로 (줌인 중이면 같이 옮김), 없으면 얼굴 상자로 어림
+    const zm = this._zmap || ((x, y) => [x, y]);
+    const at = (a, i) => zm(a[i] * W, a[i + 1] * H);
+    const eyes = s && s.e ? [at(s.e, 0), at(s.e, 2)] : [P(-F.w * 0.2, -F.h * 0.1), P(F.w * 0.2, -F.h * 0.1)];
+    const cheeks = s && s.c ? [at(s.c, 0), at(s.c, 2)] : [P(-F.w * 0.25, F.h * 0.12), P(F.w * 0.25, F.h * 0.12)];
+    const nose = s && s.n ? at(s.n, 0) : P(0, F.h * 0.04), mo = [mouth.x, mouth.y];
+    const act = this._active(t);
+    // 동작 반응 (먼저 = 우선)
+    const blowing = (s && s.b > 0.25) || act.blow;
+    this.fx.puff = blowing ? Math.min(1, this.fx.puff + 0.05) : this.fx.puff * 0.9;
+    const puff = this.fx.puff + (this.fx.deflate > 0.02 ? Math.sin(now * 30) * 0.25 * this.fx.deflate : 0);
+    if (this.fx.deflate) this.fx.deflate *= 0.92;
+    for (const c of cheeks) add(c, F.w * 0.34, F.w * 0.3, 0.7 * puff);
+    this.fx.pop *= 0.9;
+    for (const e of eyes) add(e, F.w * 0.23, F.w * 0.2, 0.72 * this.fx.pop);
+    this.fx.head *= 0.9;
+    add(P(0, -F.h * 0.05), F.w * 0.95, F.h * 0.85, 0.45 * this.fx.head);
+    if (act.wipe) add(P(0, 0), F.w * 0.8, F.h * 0.95, 0.3 * Math.sin(now * 13), 1);
+    // 기본 변형 (살짝 숨 쉬듯 출렁)
+    const wob = Math.sin(now * 3.2) * 0.06 + Math.sin(now * 7.1) * 0.02;
+    const kind = this.deck && this.deck.warp;
+    if (kind === "bigHead") add(P(0, -F.h * 0.05), F.w * 0.95, F.h * 0.85, 0.5 + wob);
+    if (kind === "tinyFace") add(P(0, 0), F.w * 0.85, F.h * 0.8, -0.6 + wob);
+    if (kind === "longFace") add(P(0, F.h * 0.04), F.w * 0.75, F.h * 1.0, 0.45 + wob, 1);
+    if (kind === "wideFace") add(P(0, 0), F.w * 0.95, F.h * 0.7, 0.45 + wob, 2);
+    if (kind === "bugEyes") for (const e of eyes) add(e, F.w * 0.23, F.w * 0.2, 0.66 + wob);
+    if (kind === "bigNose") add(nose, F.w * 0.3, F.w * 0.28, 0.68 + wob);
+    if (kind === "bigMouth") add(mo, F.w * 0.34, F.w * 0.22, 0.68 + wob);
+    if (kind === "chipmunk") { for (const c of cheeks) add(c, F.w * 0.34, F.w * 0.3, 0.62 + wob); add(mo, F.w * 0.16, F.w * 0.12, -0.55); }
+    if (!L.length) return;
+    const out = FaceWarp.apply(g.elt, W, H, L);
+    if (out) g.drawingContext.drawImage(out, 0, 0, W, H);
   }
 
   // ------------------------------------------------------------
@@ -319,10 +443,10 @@ class VPlayer {
     if (/clap|ambush|hit|caught|spill|sting|dodge|win|tilt/.test(e.type) && Math.random() < 0.7) Stickers.add(this.deck, e.t);
     const T = this.theme;
     const hx = e.x !== undefined ? e.x * W : F.cx, hy = e.y !== undefined ? e.y * H : F.cy + F.h * 0.6;
+    const funny = T === "puppy" || T === "frame";
     if (e.type === "clap") {
       if (T === "love") { for (let i = 0; i < 18; i++) this._spawn("heart", hx, hy, { burst: true }); this.fx.flash = 0.3; A && SND.sparkle(); }
-      if (T === "puppy") { this.fx.seal = 1; this.fx.sealPos = [hx, hy]; A && SND.seal(); }
-      if (T === "frame") { this.fx.cymbal = 1; this.fx.cymPos = [hx, hy]; this.fx.doodles.add("monkey"); A && SND.cymbal(); }
+      if (funny) { this.fx.pop = 1; A && SND.boing(); }
     }
     if (e.type === "tilt") {
       if (T === "love") {
@@ -333,34 +457,30 @@ class VPlayer {
         this._spawn("star", F.cx - side * F.w * 0.55, F.top + F.h * 0.1);
         A && SND.pop();
       }
-      if (T === "puppy") { this.fx.earFlap = 1; this.fx.swirl = 1; A && SND.whine(); }
-      if (T === "frame") { this.fx.wiper = 1; this.fx.doodles.add("glasses"); A && SND.squeak(); }
+      if (funny) { this.fx.head = 1; A && (T === "puppy" ? SND.whine() : SND.squeak()); }
     }
     if (e.type === "blowStart") {
       if (T === "love") A && SND.kiss();
-      if (T === "puppy") A && SND.inflate();
-      if (T === "frame") { this.fx.doodles.add("stache"); A && SND.boing(); }
+      if (funny) A && SND.inflate();
     }
     if (e.type === "blowEnd") {
-      if (T === "puppy" && this.fx.puff > 0.3) { this.fx.flyOff = 1; A && SND.deflate(); }
-      if (T === "frame") A && SND.deflate();
+      if (funny && this.fx.puff > 0.3) { this.fx.deflate = 1; A && SND.deflate(); }
     }
     if (e.type === "swear") {
       if (T === "love") { this.fx.mouthHeart = { until: e.t + 1.0 }; A && SND.kiss(); for (let i = 0; i < 2; i++) this._spawn("heart", mouth.x, mouth.y); }
-      if (T === "puppy") A && SND.whine();
+      if (funny) { this.fx.pop = 1; A && SND.whine(); }
     }
     if (e.type === "ambush") {
-      this.fx.flash = 0.8;
-      if (T === "love") { for (let i = 0; i < 24; i++) this._spawn("heart", F.cx, F.cy, { burst: true }); A && SND.heartbeat(); }
-      if (T === "puppy") { this.fx.earFlap = 1; A && SND.boing(); }
-      if (T === "frame") { A && SND.shutter(); this.fx.doodles.add("sweat"); }
+      if (T === "love") { this.fx.flash = 0.8; for (let i = 0; i < 24; i++) this._spawn("heart", F.cx, F.cy, { burst: true }); A && SND.heartbeat(); }
+      if (funny) { this.fx.zoom = 1; this.fx.pop = 1; A && SND.boing(); }
     }
     if (/caught|hit|spill|miss|sting|fail/.test(e.type)) {
-      if (T === "frame") { this.fx.flash = 0.7; A && SND.shutter(); this.fx.doodles.add("sweat"); }
+      if (funny) { this.fx.zoom = 1; A && (T === "frame" ? SND.shutter() : SND.boing()); }
+      if (T === "frame") this.fx.flash = 0.5;
       if (T === "love") this.fx.blush = 1;
     }
     if (e.type === "wipe") {
-      if (T === "puppy" && A && !this._lastLick) { SND.lick(); this._lastLick = 1; setTimeout(() => (this._lastLick = 0), 420); }
+      if (T === "puppy" && A && !this._lastLick) { SND.squeak && SND.squeak(); this._lastLick = 1; setTimeout(() => (this._lastLick = 0), 420); }
     }
   }
 
@@ -415,152 +535,14 @@ class VPlayer {
 
   // 강아지 버전
   _puppy(g, t, s, F, mouth, roll) {
-    const W = this.W, H = this.H, now = millis() / 1000;
-    this.fx.earFlap *= 0.93;
-    // 갸웃 소용돌이
-    if (this.fx.swirl > 0.02) {
-      this.fx.swirl *= 0.95;
-      g.noFill(); g.stroke(80, 60, 40, 255 * this.fx.swirl); g.strokeWeight(4);
-      g.arc(F.cx + F.w * 0.7, F.top, 30, 30, now * 6, now * 6 + 4.5);
-      g.noStroke();
-    }
-    const act = this._active(t);
-    // 닦기 → 혀로 할짝
-    if (act.wipe) {
-      const p = this._hand(s, act.wipe);
-      this.spit.push({ x: p.x, y: p.y });
-      this._tongue(g, mouth, p, now);
-    }
-    g.stroke(255, 255, 255, 110);
-    g.strokeWeight(10);
-    g.noFill();
-    if (this.spit.length > 1) { g.beginShape(); for (const q of this.spit.slice(-120)) g.curveVertex(q.x, q.y); g.endShape(); }
-    g.noStroke();
-    // 후후 → 복어
-    const blowing = (s && s.b > 0.25) || act.blow;
-    if (blowing) this.fx.puff = Math.min(1.4, this.fx.puff + 0.03);
-    else if (!this.fx.flyOff) this.fx.puff *= 0.9;
-    if (this.fx.puff > 0.05) {
-      const p = this.fx.puff;
-      for (const k of [-1, 1]) {
-        g.fill(255, 170, 170, 150);
-        g.ellipse(F.cx + k * F.w * 0.28, F.cy + F.h * 0.15, F.w * (0.25 + p * 0.35), F.h * (0.18 + p * 0.3));
-      }
-      if (p > 0.6) {
-        g.fill("#e0b040");
-        for (let i = 0; i < 14; i++) {
-          const a = (i / 14) * TAU;
-          const r = F.w * (0.55 + p * 0.25);
-          g.push(); g.translate(F.cx + Math.cos(a) * r, F.cy + Math.sin(a) * r * 1.1); g.rotate(a + HALF_PI); g.triangle(-6, 0, 6, 0, 0, -18 * p); g.pop();
-        }
-      }
-    }
-    if (this.fx.flyOff > 0.02) {
-      // 피슝~ 바람 빠지며 날아감
-      const k = 1 - this.fx.flyOff;
-      g.push();
-      g.translate(F.cx + Math.sin(k * 25) * W * 0.35 * k, F.cy - k * H * 0.5);
-      g.rotate(k * 18);
-      g.fill(255, 200, 200, 230 * this.fx.flyOff);
-      g.ellipse(0, 0, F.w * 1.1 * this.fx.flyOff, F.h * 0.9 * this.fx.flyOff);
-      g.pop();
-      g.stroke(255, 255, 255, 200 * this.fx.flyOff); g.strokeWeight(3);
-      for (let i = 0; i < 5; i++) g.line(F.cx - 40 + i * 20, F.cy + 30, F.cx - 50 + i * 25, F.cy + 80);
-      g.noStroke();
-      this.fx.flyOff *= 0.94;
-      this.fx.puff *= 0.8;
-    }
-    // 박수 → 물개
-    if (this.fx.seal > 0.02) {
-      const [x, y] = this.fx.sealPos;
-      const k = this.fx.seal;
-      for (const sd of [-1, 1]) {
-        g.push(); g.translate(x + sd * (14 + (1 - k) * 40), y); g.rotate(sd * (0.3 + (1 - k) * 0.6));
-        g.fill("#7d8a96"); g.ellipse(0, 0, 50, 90); g.fill("#9aa7b3"); g.ellipse(0, 10, 30, 50); g.pop();
-      }
-      // 물개 수염
-      g.stroke(40, 40, 50, 230 * k); g.strokeWeight(3);
-      for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) g.line(F.cx + sd * F.w * 0.1, F.cy + F.h * 0.12 + i * 6, F.cx + sd * F.w * 0.42, F.cy + F.h * 0.05 + i * 12);
-      g.noStroke();
-      this.fx.seal *= 0.95;
-    }
+    // 덧그림 없이 얼굴 변형(_funnyWarp)만. 화면 가장자리만 살짝 따뜻하게
+    this._vignette(g, "255,214,120", 0.18);
   }
 
   // 박제 버전
   _frame(g, t, s, F, mouth, roll) {
-    const now = millis() / 1000;
-    const D = this.fx.doodles;
-    const act = this._active(t);
-    const pen = (w = 5) => { g.noFill(); g.stroke(25, 25, 35); g.strokeWeight(w); g.strokeCap(ROUND); g.strokeJoin(ROUND); };
-    if (act.wipe) D.add("bandana");
-    // 두건
-    if (D.has("bandana")) {
-      g.push(); g.translate(F.cx, F.top - F.h * 0.02); g.rotate(roll);
-      g.fill(220, 40, 60, 235); g.stroke(25); g.strokeWeight(4);
-      g.arc(0, 0, F.w * 1.05, F.h * 0.55, PI, TAU, CHORD);
-      g.triangle(F.w * 0.4, -4, F.w * 0.72, 18, F.w * 0.58, 30);
-      g.noStroke(); g.fill(255);
-      for (let i = 0; i < 6; i++) g.circle(-F.w * 0.35 + i * F.w * 0.14, -F.h * 0.1 + (i % 2) * 8, 6);
-      g.pop();
-    }
-    if (act.wipe) {
-      const p = this._hand(s, act.wipe);
-      pen(6); g.line(p.x, p.y, p.x + 30, p.y + 90); g.strokeWeight(3);
-      for (let i = 0; i < 6; i++) g.line(p.x + 30, p.y + 90, p.x + 12 + i * 8, p.y + 118);
-    }
-    // 콧수염
-    if (D.has("stache")) {
-      pen(6);
-      const y = mouth.y - F.h * 0.08;
-      g.bezier(mouth.x, y, mouth.x - 20, y - 12, mouth.x - 46, y + 4, mouth.x - 52, y - 10);
-      g.bezier(mouth.x, y, mouth.x + 20, y - 12, mouth.x + 46, y + 4, mouth.x + 52, y - 10);
-    }
-    if ((s && s.b > 0.25) || act.blow) {
-      pen(3);
-      for (let i = 0; i < 4; i++) { const a = -0.5 + i * 0.33; g.line(mouth.x + Math.cos(a) * 30, mouth.y + Math.sin(a) * 30, mouth.x + Math.cos(a) * (60 + (now * 200) % 30), mouth.y + Math.sin(a) * (60 + (now * 200) % 30)); }
-    }
-    // 원숭이 귀 + 심벌즈
-    if (D.has("monkey")) {
-      g.stroke(25); g.strokeWeight(4); g.fill("#a0673f");
-      for (const k of [-1, 1]) { g.circle(F.cx + k * F.w * 0.55, F.cy - F.h * 0.05, F.w * 0.28); }
-      g.fill("#f1c9a5"); g.noStroke();
-      for (const k of [-1, 1]) g.circle(F.cx + k * F.w * 0.55, F.cy - F.h * 0.05, F.w * 0.14);
-    }
-    if (this.fx.cymbal > 0.02) {
-      const [x, y] = this.fx.cymPos, k = this.fx.cymbal;
-      for (const sd of [-1, 1]) {
-        g.push(); g.translate(x + sd * (8 + (1 - k) * 60), y); g.rotate(sd * 1.3);
-        g.fill("#f2c14e"); g.stroke(25); g.strokeWeight(3); g.ellipse(0, 0, 90, 30); g.fill("#d9a22b"); g.ellipse(0, 0, 24, 10); g.pop();
-      }
-      g.stroke(25); g.strokeWeight(3);
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; g.line(x + Math.cos(a) * 30, y + Math.sin(a) * 30, x + Math.cos(a) * 60 * (2 - k), y + Math.sin(a) * 60 * (2 - k)); }
-      g.noStroke();
-      this.fx.cymbal *= 0.9;
-    }
-    // 와이퍼
-    if (this.fx.wiper > 0.02 || D.has("glasses")) {
-      if (this.fx.wiper > 0.02) {
-        g.push(); g.translate(F.cx, F.cy + F.h * 0.9); g.rotate(roll * 1.6 + Math.sin(now * 12) * 0.2 * this.fx.wiper);
-        g.stroke(25); g.strokeWeight(7); g.line(0, 0, 0, -F.h * 1.2);
-        g.strokeWeight(12); g.line(-6, -F.h * 0.55, -6, -F.h * 1.25);
-        g.pop();
-        this.fx.wiper *= 0.96;
-      }
-      if (D.has("glasses")) {
-        pen(5);
-        g.push(); g.translate(F.cx, F.cy - F.h * 0.08); g.rotate(roll);
-        for (const k of [-1, 1]) g.circle(k * F.w * 0.2, 0, F.w * 0.3);
-        g.line(-F.w * 0.05, 0, F.w * 0.05, 0);
-        g.pop();
-      }
-    }
-    if (D.has("sweat")) {
-      g.noStroke(); g.fill(120, 190, 255, 220);
-      const y = F.top + ((now * 60) % (F.h * 0.4));
-      g.ellipse(F.cx + F.w * 0.48, y, 12, 18);
-    }
-    // 점 하나 (늘)
-    g.noStroke(); g.fill(25); g.circle(F.cx + F.w * 0.22, F.cy + F.h * 0.2, 7);
+    // 박제 버전도 덧그림 없이 얼굴 변형 + 진 장면 느린 다시 보기 + 금색 액자(끝)
+    if (this.phase === "replay") this._vignette(g, "20,20,30", 0.45);
   }
 
   // ------------------------------------------------------------
@@ -578,30 +560,10 @@ class VPlayer {
     return pt > 2.9;
   }
   _outroPuppy(g, pt) {
-    const W = this.W, H = this.H;
-    g.noStroke();
-    g.fill(255, 243, 176, 120 * Math.min(1, pt * 2));
-    g.rect(0, H - 170, W, 170);
-    const doorX = W - 120;
-    // 언니가 걸어가고, 미니 뚜뚜 꼬리 흔들며 졸졸
-    const ux = lerp(-80, doorX + 30, smoothstep(0, 1.4, pt));
-    const sx = Math.min(lerp(-200, doorX - 20, smoothstep(0.2, 1.8, pt)), doorX - 50);
-    const slam = smoothstep(1.4, 1.55, pt);
-    if (pt < 1.5) this._drawMini(g, this.to, ux, H - 20, 1.3, { run: true });
-    // 문
-    g.fill("#a8835c"); g.stroke(40); g.strokeWeight(4);
-    g.rect(doorX, H - 200 - 10, 100 * (slam < 1 ? 0.2 + slam * 0.8 : 1), 200);
-    g.noStroke();
-    if (pt > 1.5 && !this._slammed) { this._slammed = true; if (this.audible) SND.doorSlam(); }
-    const squash = pt > 1.8 ? 1 : 0;
-    if (squash) {
-      if (!this._boinged) { this._boinged = true; if (this.audible) SND.boing(); }
-      // 문에 얼굴이 납작
-      g.push(); g.translate(doorX - 8, H - 120); g.scale(0.45, 1.25);
-      this._drawMini(g, this.from, 0, 40, 1.4, { headOnly: true, happy: true });
-      g.pop();
-    } else this._drawMini(g, this.from, sx, H - 20, 1.2, { run: true, happy: true, tail: true });
-    return pt > 3.0;
+    // 마지막 장면에서 멈추고 얼굴로 확 줌인 (줌은 update에서) + 가장자리 어둡게
+    if (!this._boinged && pt < 90) { this._boinged = true; if (this.audible) SND.boing(); }
+    this._vignette(g, "20,16,10", 0.5 * Math.min(1, pt / 0.45));
+    return pt > 1.6;
   }
   _outroFrame(g, pt) {
     const W = this.W, H = this.H;
@@ -704,6 +666,10 @@ class VPlayer {
     if (s.f) o.f = { x: mx(s.f.x), y: my(s.f.y), w: s.f.w * cr.kx, h: s.f.h * cr.ky };
     if (s.mo) o.mo = { x: mx(s.mo.x), y: my(s.mo.y) };
     if (s.p) o.p = s.p.map((p) => ({ x: mx(p.x), y: my(p.y), s: p.s * cr.kx }));
+    const pairs = (a) => a.map((v, i) => (i % 2 ? my(v) : mx(v)));
+    if (s.e) o.e = pairs(s.e);
+    if (s.n) o.n = pairs(s.n);
+    if (s.c) o.c = pairs(s.c);
     this._mapped.set(s, o);
     return o;
   }
@@ -900,20 +866,20 @@ const Stickers = {
       slots = all.slice(0, 2 + Math.floor(Math.random() * 2)); // 2~3개 (얼굴 보정이 잘 보이게)
       out.free = all.slice(slots.length).filter((k) => k !== "screen" || !slots.includes("screen"));
     } else if (theme === "puppy" || theme === "frame") {
+      // 웃긴 버전: 얼굴 변형은 늘 하나 (덧그림 대신 얼굴 자체가 웃기게)
+      //   스티커는 반반 확률로 딱 하나, 변형이랑 안 부딪히는 것만 (변형된 자리에 스티커가 붙으면 어긋나 보여서)
       lib = this.funny;
-      if (Math.random() < 0.7) {
-        out.warp = pick(["bigHead", "longFace", "wideFace", "tinyFace"]); // 얼굴 자체가 웃기게
-        slots = Math.random() < 0.6 ? ["screen"] : [];
-        out.free = [];
-      } else {
-        if (theme === "puppy" && Math.random() < 0.6) out.costume = pick(this.costumes);
-        let keys = ["head", "eyes", "nose", "mouth", "face"];
-        if (out.costume) keys = keys.filter((k) => k !== "head" && k !== "nose"); // 분장이 귀·코 자리를 씀
-        keys = shuffle(keys);
-        slots = keys.slice(0, out.costume ? 1 : 2);
-        if (Math.random() < 0.5) slots.push("screen");
-        out.free = keys.slice(slots.length).slice(0, 1); // 나중에 사건 때 하나만 더
-      }
+      out.warp = pick(["bigHead", "tinyFace", "longFace", "wideFace", "bugEyes", "bigNose", "bigMouth", "chipmunk"]);
+      const ok = {
+        bugEyes: ["partyHat", "clownNose", "bigStache"],
+        bigNose: ["partyHat", "nerdGlasses", "googly"],
+        bigMouth: ["partyHat", "googly", "nerdGlasses", "clownNose"],
+        chipmunk: ["partyHat", "googly", "nerdGlasses"],
+      }[out.warp] || [];
+      out.free = [];
+      out.lib = lib;
+      out.items = ok.length && Math.random() < 0.5 ? [{ id: pick(ok), slot: "one", t0: 0.6 + Math.random() * 0.6, seed: Math.random() * 100 }] : [];
+      return out;
     } else return out;
     out.lib = lib;
     out.items = slots.map((sl, i) => ({ id: pick(lib[sl]), slot: sl, t0: 0.25 + i * 0.6 + Math.random() * 0.3, seed: Math.random() * 100 }));

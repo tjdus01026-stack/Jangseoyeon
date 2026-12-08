@@ -181,9 +181,10 @@ function drawClassroom(o = {}) {
 function drawDesk(x, z, m) {
   push();
   translate(x, 0, z);
-  bx(0, -72, 0, 96, 6, 62, "#c99a6a");
-  bx(0, -64, 0, 90, 10, 56, "#b5835a");
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(sx * 42, -34, sz * 24, 5, 64, 5, "#8f8f99");
+  // 책상: 물건을 많이 올릴 수 있게 넓게 (가로 124 · 세로 78)
+  bx(0, -72, -4, 124, 6, 78, "#c99a6a");
+  bx(0, -64, -4, 118, 10, 72, "#b5835a");
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(sx * 56, -34, -4 + sz * 32, 5, 64, 5, "#8f8f99");
   // 의자 (뒤쪽)
   bx(0, -42, 52, 46, 5, 40, "#c99a6a");
   bx(0, -72, 72, 46, 40, 5, "#c99a6a");
@@ -200,10 +201,11 @@ function drawDesk(x, z, m) {
   // 책상 위 물건: 주인마다 다름
   if (m) {
     // (엎드려 자는 머리가 책상 가운데 앞쪽에 오니까, 물건은 칠판 쪽 가장자리에)
-    if (m.id === "sujeong") { push(); translate(-26, -78, -16); rotateY(0.3); bx(0, 0, 0, 22, 4, 24, "#ffb3cc"); pop(); part(LP.ball, 30, -82, -18, 6, 6, 6, "#ff6f9a"); }
-    if (m.id === "ttutu") { bx(30, -77, -14, 12, 3, 20, "#2b2b38"); bx(-28, -80, -18, 20, 8, 14, "#e9e3d5"); }
-    if (m.id === "ppappa") { bx(-26, -77, -16, 26, 3, 20, "#ffffff"); part(LP.ball, 30, -79, -18, 4, 2, 4, "#ffffff"); }
-    if (m.id === "kkakka") { part(LP.ball, 30, -82, -18, 7, 7, 7, "#ffcf5a"); bx(-28, -77, -16, 18, 3, 14, "#7fd1b9"); }
+    // 주인 물건은 칠판 쪽 양 끝 모서리에 (가운데는 친구들이 두고 간 선물 자리)
+    if (m.id === "sujeong") { push(); translate(-46, -78, -30); rotateY(0.3); bx(0, 0, 0, 22, 4, 24, "#ffb3cc"); pop(); part(LP.ball, 50, -82, -30, 6, 6, 6, "#ff6f9a"); }
+    if (m.id === "ttutu") { bx(50, -77, -28, 12, 3, 20, "#2b2b38"); bx(-48, -80, -30, 20, 8, 14, "#e9e3d5"); }
+    if (m.id === "ppappa") { bx(-46, -77, -28, 26, 3, 20, "#ffffff"); part(LP.ball, 50, -79, -30, 4, 2, 4, "#ffffff"); }
+    if (m.id === "kkakka") { part(LP.ball, 50, -82, -30, 7, 7, 7, "#ffcf5a"); bx(-48, -77, -28, 18, 3, 14, "#7fd1b9"); }
   }
   pop();
 }
@@ -452,6 +454,95 @@ function drawItem(id, s = 1) {
       part(LP.gem, -10, -14, 0, 12, 9, 6, "#ff4f8b");
       part(LP.gem, 10, -14, 0, 12, 9, 6, "#ff4f8b");
       part(LP.ball, 0, -14, 3, 5, 5, 5, "#ff2d6f");
+      break;
+    // ---------- 밥 ----------
+    case "kimbap": // 삼각김밥: 흰 밥 삼각형 + 아래 김
+      push(); translate(0, -18, 0); rotateX(HALF_PI); part(LP.coneUp, 0, 0, 0, 22, 8, 22, "#ffffff"); pop();
+      push(); translate(0, -18, 0); bx(0, 0, 0, 34, 30, 9, "#ffffff"); pop();
+      bx(0, -10, 0, 26, 18, 9.6, "#25402f");
+      bx(0, -22, 5, 16, 6, 0.6, "#ff4f6b"); // 포장 띠
+      break;
+    case "hotbar": // 핫바: 막대 + 길쭉한 어묵
+      bx(0, -4, 0, 3, 14, 3, "#e9d6a8");
+      push(); translate(0, -26, 0); part(LP.cyl, 0, 0, 0, 7, 34, 7, "#d9894a"); for (let i = 0; i < 4; i++) bx(0, -12 + i * 8, 6.6, 10, 1.4, 0.6, "#a8582a"); pop();
+      break;
+    case "pizzabread": // 피자빵: 동그란 빵 위에 토마토 소스 · 치즈 · 옥수수
+      part(LP.ball, 0, -10, 0, 22, 10, 22, "#e0a85a");
+      part(LP.cyl, 0, -17, 0, 18, 2, 18, "#e84a3a");
+      for (let i = 0; i < 9; i++) part(LP.ball, Math.cos(i * 2.3) * 11, -19, Math.sin(i * 2.3) * 11, 4, 1.6, 4, i % 3 ? "#ffe066" : "#4caf50");
+      break;
+    case "sotteok": // 소떡소떡: 꼬치에 떡·소시지 번갈아
+      bx(0, -28, 0, 2.4, 56, 2.4, "#e9d6a8");
+      for (let i = 0; i < 4; i++) part(LP.cyl, 0, -14 - i * 11, 0, i % 2 ? 6 : 5.5, 9, i % 2 ? 6 : 5.5, i % 2 ? "#c9572e" : "#f3efe3");
+      for (let i = 0; i < 4; i++) part(LP.ball, 0, -14 - i * 11, 5, 4, 3, 1.4, "#e8463a");
+      break;
+    case "dosirak": // 편의점 도시락: 칸 나뉜 통
+      bx(0, -6, 0, 50, 12, 34, "#2b2b38");
+      bx(-12, -12.4, -4, 22, 1, 22, "#ffffff"); // 밥
+      bx(13, -12.4, -8, 20, 1, 14, "#e8463a"); // 제육
+      bx(13, -12.4, 9, 20, 1, 12, "#7ec850"); // 나물
+      bx(-12, -12.4, 12, 22, 1, 6, "#ffd166"); // 계란말이
+      bx(0, -13, 0, 52, 0.6, 36, "rgba(255,255,255,0.25)");
+      break;
+    case "choco": // 초코우유: 갈색 우유팩
+      bx(0, -18, 0, 20, 34, 16, "#7b4a2e");
+      push(); translate(0, -38, 0); rotateZ(PI / 4); bx(0, 0, 0, 10, 10, 16, "#7b4a2e"); pop();
+      bx(0, -18, 8.2, 14, 12, 0.6, "#ffffff");
+      part(LP.ball, 0, -18, 8.8, 4, 4, 0.6, "#5a3220");
+      break;
+    case "jelly": // 지렁이 젤리: 봉지 + 알록달록 젤리
+      bx(0, -16, 0, 30, 32, 6, "#fff3b0");
+      for (let i = 0; i < 3; i++) { push(); translate(-7 + i * 7, -16, 3.4); rotateZ(Math.sin(i) * 0.6); bx(0, 0, 0, 4, 20, 1.4, ["#ff4f6b", "#ffd23f", "#4fc3f7"][i]); pop(); }
+      break;
+    case "icecream": // 막대 아이스크림
+      bx(0, -6, 0, 4, 14, 2, "#e9d6a8");
+      part(LP.ball, 0, -26, 0, 12, 18, 6, "#ffb3cc");
+      part(LP.ball, 0, -36, 0, 11, 8, 6.4, "#7b4a2e"); // 초코 코팅
+      break;
+    // ---------- 청결 ----------
+    case "blotting": // 기름종이 수첩
+      bx(0, -3, 0, 30, 6, 20, "#ffd6e0"); bx(0, -6.4, 0, 26, 0.6, 16, "#ffffff");
+      break;
+    case "toothbrush": // 칫솔 + 치약
+      push(); translate(-8, -4, 0); rotateZ(HALF_PI); bx(0, 0, 0, 5, 44, 5, "#6ec8ff"); bx(0, -22, 3, 4, 8, 6, "#ffffff"); pop();
+      push(); translate(10, -5, 6); rotateZ(HALF_PI); part(LP.cyl, 0, 0, 0, 6, 34, 6, "#ffffff"); part(LP.cyl, 0, 18, 0, 3.5, 5, 3.5, "#e8463a"); pop();
+      break;
+    case "mist": // 섬유 향수: 분홍 스프레이 병
+      part(LP.cyl, 0, -18, 0, 11, 36, 11, "#ffb3cc");
+      part(LP.cyl, 0, -38, 0, 5, 5, 5, "#ffffff");
+      bx(3, -42, 0, 8, 4, 4, "#ffffff");
+      bx(0, -18, 11, 12, 10, 0.6, "#ffffff");
+      break;
+    case "lipbalm": // 립밤
+      part(LP.cyl, 0, -12, 0, 6, 24, 6, "#ff6f9a");
+      part(LP.cyl, 0, -26, 0, 6.2, 6, 6.2, "#ffffff");
+      break;
+    // ---------- 마음 ----------
+    case "flower": // 꽃 한 송이 (포장지)
+      bx(0, -22, 0, 2.4, 40, 2.4, "#3f9a4a");
+      push(); translate(5, -24, 0); rotateZ(-0.6); part(LP.ball, 0, 0, 0, 6, 3, 2, "#5cbf6a"); pop();
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; part(LP.ball, Math.cos(a) * 6, -46 + Math.sin(a) * 6, 0, 6, 6, 4, "#ff7aa2"); }
+      part(LP.ball, 0, -46, 2, 4, 4, 3, "#ffd166");
+      push(); translate(0, -12, 0); part(LP.coneUp, 0, -10, 0, 12, 22, 8, "#fff1d6"); pop();
+      break;
+    case "polaroid": // 폴라로이드 사진
+      bx(0, -20, 0, 30, 36, 2, "#ffffff");
+      bx(0, -24, 1.2, 24, 22, 0.6, "#bde0fe");
+      part(LP.ball, -4, -26, 1.6, 4, 4, 0.4, "#ffd6a5"); part(LP.ball, 5, -25, 1.6, 4, 4, 0.4, "#ffd6a5");
+      break;
+    case "keyring": // 커플 키링: 고리 + 하트 두 개
+      push(); translate(0, -34, 0); noStroke(); fill("#c9c9d6"); torus(6, 1.4, 16, 6); pop();
+      push(); translate(-6, -18, 0); drawHeart(7, "#ff4f8b"); pop();
+      push(); translate(6, -16, 2); drawHeart(7, "#6ec8ff"); pop();
+      break;
+    case "bracelet": // 우정 팔찌: 알록달록 구슬
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; part(LP.ball, Math.cos(a) * 14, -4, Math.sin(a) * 14, 3.6, 3.6, 3.6, ["#ff7aa2", "#ffd166", "#6ec8ff", "#b8f2a8"][i % 4]); }
+      part(LP.ball, 14, -4, 0, 5, 5, 5, "#ffffff");
+      break;
+    // ---------- 꾸미기 ----------
+    case "catband": // 고양이 머리띠
+      push(); translate(0, -14, 0); rotateZ(PI); noStroke(); fill("#2b2b38"); torus(16, 1.8, 16, 6); pop();
+      for (const k of [-1, 1]) { part(LP.coneUp, k * 9, -30, 0, 7, 12, 4, "#2b2b38"); part(LP.coneUp, k * 9, -29, 1.6, 4, 8, 2, "#ff9fbc"); }
       break;
     case "cake":
       part(LP.cyl, 0, -18, 0, 40, 36, 40, "#fff1f3");

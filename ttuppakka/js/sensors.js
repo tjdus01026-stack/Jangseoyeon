@@ -275,6 +275,9 @@ const Sensors = {
       for (const p of kp) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
       this.m.faceBox = { x: x0 / vw, y: y0 / vh, w: (x1 - x0) / vw, h: (y1 - y0) / vh };
       this.m.mouth = { x: (kp[13].x + kp[14].x) / 2 / vw, y: (kp[13].y + kp[14].y) / 2 / vh };
+      // 눈·코·볼 위치 (웃긴 버전 얼굴 변형이 정확히 그 자리를 부풀리게)
+      const mid = (a, b) => [(kp[a].x + kp[b].x) / 2 / vw, (kp[a].y + kp[b].y) / 2 / vh];
+      this.m.feat = { e1: mid(33, 133), e2: mid(362, 263), n: [kp[4].x / vw, kp[4].y / vh], c1: [kp[205].x / vw, kp[205].y / vh], c2: [kp[425].x / vw, kp[425].y / vh] };
       // 고개 좌우로 돌림 (코끝이 양 볼 가운데에서 얼마나 벗어났나) → 홱 돌리면 '삐짐'
       const yaw = (kp[1].x - (kp[234].x + kp[454].x) / 2) / faceW;
       this.m.yaw = lerp(this.m.yaw || 0, yaw, 0.5);

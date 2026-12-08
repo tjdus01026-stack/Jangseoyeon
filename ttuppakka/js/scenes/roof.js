@@ -62,6 +62,7 @@ Game.register("roof", {
     } else {
       UI.button("🔥 후후 보스전", () => this._round("blow"), "big red pulse", row);
     }
+    UI.button("단톡에 집합 부르기", () => Talk.send("raid"), "white small talkbtn", row);
     UI.button("🏫 교실로", () => Game.go("school", { from: "roof" }, true), "white small", row);
   },
 

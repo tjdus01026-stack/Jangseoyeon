@@ -23,7 +23,8 @@ GAMES.board = {
     this.eraser = { x: this.BW / 2, y: this.BH / 2, px: 0, py: 0, moving: 0 };
     this.teacher = { state: "write", until: 2.6, face: PI, angry: 0 };
     this.lastMark = 0;
-    Cam.set([0, -195, 140], [0, -190, -385], 0.74);
+    // 칠판 왼쪽의 선생님까지 어떤 화면에서도 꼭 보이게 (가운데를 선생님 쪽으로 살짝 옮기고 폭 맞춤)
+    Cam.set([-60, -195, 140], [-60, -190, -385], 0.74, 360);
   },
   // 판서 (글씨 대신 수식 같은 낙서)
   _scribble(x0, y0, w, h, n, fresh) {
@@ -70,7 +71,15 @@ GAMES.board = {
     const T = this.teacher;
     // 지우개 = 손 (거울 화면 좌표 → 칠판 좌표)
     const ptr = Sensors.pointer();
-    const nx = constrain((ptr.x - 0.12) / 0.76, 0, 1), ny = constrain((ptr.y - 0.18) / 0.6, 0, 1);
+    let nx = constrain((ptr.x - 0.12) / 0.76, 0, 1), ny = constrain((ptr.y - 0.18) / 0.6, 0, 1);
+    if (ptr.src === "mouse") {
+      // 손가락·마우스는 화면에 보이는 칠판 위 그 자리를 지움 (폰 세로 화면에서도 정확히)
+      const a = Cam.project(-this.BW / 2, -190 - this.BH / 2, -372), b = Cam.project(this.BW / 2, -190 + this.BH / 2, -372);
+      if (a.visible && b.visible && b.x - a.x > 10) {
+        nx = constrain((ptr.x * window.innerWidth - a.x) / (b.x - a.x), 0, 1);
+        ny = constrain((ptr.y * window.innerHeight - a.y) / (b.y - a.y), 0, 1);
+      }
+    }
     const E = this.eraser;
     const tx = nx * this.BW, ty = ny * this.BH;
     const mv = Math.hypot(tx - E.x, ty - E.y);
@@ -158,7 +167,7 @@ GAMES.board = {
     pop();
     // 선생님 머리 위 ❗
     if (this.eye) {
-      const sp = Cam.project(-300, -205, -320);
+      const sp = Cam.project(-300, -268, -320); // 머리 위 (얼굴 안 가리게)
       this.eye.style.left = sp.x + "px";
       this.eye.style.top = sp.y + "px";
       this.eye.classList.toggle("red", look);
@@ -296,7 +305,7 @@ GAMES.mosquito = {
     this.kills = 0;
     this.bugs = [this._newBug(false)];
     this.flicker = 0;
-    Cam.set([0, -170, 330], [0, -170, -100], 0.85);
+    Cam.set([0, -170, 330], [0, -170, -100], 0.85, 310); // 창가에서 자는 친구까지
   },
   _newBug(bee) {
     const a = random(TAU);

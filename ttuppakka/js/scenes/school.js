@@ -2,7 +2,7 @@
 // school — 교실 (허브)
 //   · 글씨 표지판 없이 공간으로: 앞문(컵라면·빵 간판, 노란 불빛) = 매점 / 뒷문(계단·달 간판) = 옥상 / 사물함
 //   · 이름은 의자 등받이 이름표 · 마우스를 올리면 문이 살짝 열리고, 캐릭터는 폴짝
-//   · 친구 캐릭터 클릭 → 게이지 / 가방에서 물건 주기 / 같이 놀기
+//   · 친구 캐릭터 클릭 → 게이지 / 가방에서 물건 주기 / 하트 채우기(게임) / 카톡으로 말 걸기
 //   · 장소를 누르면 내 캐릭터가 총총총 걸어가서 화면 전환
 //   · 마우스 휠: 내려다보는 각도 · 핀치(⌘/ctrl+휠): 확대
 //   · 영상이 도착해 있으면 들어오자마자 편지 봉투가 뜸
@@ -26,7 +26,7 @@ const NAV = {
   _build() {
     const g = new Uint8Array(this.NX * this.NZ);
     const rects = [[-100, -332, 20, -266], [-462, -105, -404, 150]]; // 교탁, 사물함
-    for (const [dx, dz] of Object.values(SCHOOL.desks)) rects.push([dx - 54, dz - 38, dx + 54, dz + 80]); // 책상 + 의자
+    for (const [dx, dz] of Object.values(SCHOOL.desks)) rects.push([dx - 66, dz - 47, dx + 66, dz + 80]); // 책상 + 의자
     for (let i = 0; i < this.NX; i++) for (let j = 0; j < this.NZ; j++) {
       const x = this.X0 + i * this.C, z = this.Z0 + j * this.C;
       for (const [a, b, c, d] of rects) if (x > a - 14 && x < c + 14 && z > b - 14 && z < d + 14) g[j * this.NX + i] = 1;
@@ -159,13 +159,16 @@ Game.register("school", {
     else this._arrivals();
   },
   _arrivals() {
-    setTimeout(() => {
+    setTimeout(async () => {
       if (Game.name !== "school") return;
+      await Talk.arrive(); // 카톡 링크로 들어왔으면 먼저 반기기 (닫을 때까지 기다림)
+      if (Game.name !== "school") return;
+      if (Talk.queued) { const q = Talk.queued; Talk.queued = null; Talk.offer(q.kind, q.o, q.line); }
       this._notesOpen = true;
       Game.checkNotes(() => {
         this._notesOpen = false;
         if (Game.name !== "school") return;
-        if (Store.pet(this.me.id).gifts.length) this._showGifts();
+        if (this._newGifts().length) this._showGifts();
         else Game.checkMail();
       });
     }, 900);
@@ -279,12 +282,16 @@ Game.register("school", {
 
   // ------------------------------------------------------------
   // 😴 자는 동안 두고 간 것
+  _newGifts() {
+    const pet = Store.pet(this.me.id);
+    return pet.gifts.filter((g) => g.at > (pet.giftsSeen || 0));
+  },
   _showGifts() {
     const pet = Store.pet(this.me.id);
     const p = UI.panel(`<h2>😴 자는 동안 두고 간 거</h2><p class="sub">내 책상 위에 있었어</p>`, "giftbox");
     p.style.zIndex = 30;
     const gl = UI.el("div", "gl", "", p);
-    for (const g of pet.gifts.slice().reverse()) {
+    for (const g of this._newGifts().reverse()) {
       const by = memberById(g.by), it = itemById(g.item);
       if (!by || !it) continue;
       const h = Math.max(0, Math.round((Store.now() - g.at) / 3600000));
@@ -293,7 +300,7 @@ Game.register("school", {
     SND.sparkle();
     UI.button("💗 고마워", async () => {
       p.remove();
-      await Store.patchPet(this.me.id, { gifts: [] });
+      await Store.patchPet(this.me.id, { giftsSeen: Store.now() }); // 선물은 책상 위에 그대로
       const [x, z] = this.pos;
       FX.hearts(x, -150, z, 10);
       this.react[this.me.id] = { kind: "love", t0: millis() };
@@ -393,19 +400,19 @@ Game.register("school", {
     this.togEl = UI.el("div", "together", "");
     for (const m of on) UI.el("div", "p on", `<i style="background:${m.locker}"></i>${m.name} 접속 중 · 👏 같이 박수`, this.togEl);
   },
-  // 변신: 반짝이가 모이고 → 빙글빙글 돌며 떠올라 → 하얗게 번쩍 → 새 모습으로 착지
+  // 변신: 화면 전체가 변신 장면으로 (henshin.js) → 끝나면 교실에서 폴짝 + 폭죽
   _levelUp(m, from, to) {
-    this.react[m.id] = { kind: "evolve", t0: millis(), from, to };
     this.evolving = m.id;
-    SND.transform();
-    setTimeout(() => {
+    Henshin.start(m, from, to, () => {
+      this.evolving = null;
       if (Game.name !== "school") return;
-      const [x, z] = m.id === this.me.id ? this.pos : petSpot(m.id);
-      FX.burst(x, -120, z, "confetti", 60, 300);
-      SND.fanfare();
-      UI.toast(`✨ ${m.name} ${CONFIG.stages[to].name}로 변신!`, 2600);
-    }, 1700);
-    setTimeout(() => { if (this.evolving === m.id) this.evolving = null; }, 3200);
+      const [x, z] = m.id === this.me.id ? this.pos : this._spot(m);
+      FX.burst(x, -120, z, "confetti", 50, 260);
+      this.react[m.id] = { kind: "high5", t0: millis() };
+      SND.playSong("school");
+      UI.toast(`${m.name} ${CONFIG.stages[to].name}로 변신!`, 2600);
+      setTimeout(() => Game.name === "school" && Talk.offer("evolve", { about: m, stage: CONFIG.stages[to].name, image: Henshin.shot }, `${m.name} 변신한 거 단톡에 자랑할까?`), 1200);
+    });
   },
 
   // ------------------------------------------------------------
@@ -519,10 +526,13 @@ Game.register("school", {
       UI.button("✕", () => this._closePanel(), "icon white small x", this.panel);
       const soothe = !mine && isMaknae(id) && pet.sulk && !isMaknae(this.me.id);
       if (soothe) UI.button("☔ 달래 주기 (10초)", () => { this._closePanel(); Game.go("play", { game: "soothe", target: id }, true); }, "big pink pulse", this.actEl);
-      if (!mine) UI.button("🎮 같이 놀기", () => this._pickGame(id), soothe ? "white" : "big pink", this.actEl);
+      if (!mine) UI.button("💗 하트 채우기", () => this._pickGame(id), soothe ? "white" : "big pink", this.actEl);
+      // 카톡으로 말 걸기: 지금 이 친구 캐릭터 상태가 핑계가 됨 (부름 · 배고픔 · 꼬질 · 삐짐)
+      if (!mine) { const sit = Talk.situation(id); UI.button(sit === "sulk" ? "단톡에 알리기" : "카톡으로 말 걸기", () => Talk.send(sit, { to: id, about: m }), "white small talkbtn", this.actEl); }
       else if (isMaknae(id)) {
         if (pet.sulk) UI.button("🌤️ 그냥 풀기", () => this._sulk(false), "white small", this.actEl);
         else UI.button("😤 삐지기", () => this._sulk(true), "white small", this.actEl);
+        if (pet.sulk) UI.button("단톡에 삐졌다고 하기", () => Talk.send("sulkme", { about: m }), "white small talkbtn", this.actEl);
       }
     }
     const st = CONFIG.stages[pet.stage], nx = CONFIG.stages[pet.stage + 1];
@@ -579,7 +589,7 @@ Game.register("school", {
     if (it.deco) eff.deco = it.deco;
     const mineBefore = before.hearts[this.me.id] || 0;
     await Store.carePet(id, eff, it.price, this.me.id, it.id, { cap: CONFIG.heart.giftCap, leave: sleeping });
-    if (eff.heart && mineBefore >= CONFIG.heart.giftCap) setTimeout(() => UI.toast("💗 선물로는 여기까지! 더 채우려면 🎮 같이 놀기", 2600), 300);
+    if (eff.heart && mineBefore >= CONFIG.heart.giftCap) setTimeout(() => UI.toast("💗 선물로는 여기까지! 더 채우려면 하트 채우기", 2600), 300);
     if (sleeping) {
       SND.pop();
       this.react[id] = { kind: "stir", t0: millis(), item: it.id };
@@ -879,15 +889,17 @@ Game.register("school", {
     for (const m of CONFIG.members) {
       const pet = Store.pet(m.id);
       const [dx, dz] = SCHOOL.desks[m.id];
-      pet.gifts.slice(-5).forEach((g, i) => {
+      // 친구들이 두고 간 선물: 두 줄로 최대 12개 (확인한 뒤에도 책상 위에 쌓여 있음)
+      pet.gifts.slice(-12).forEach((g, i) => {
+        const col = i % 6, row = Math.floor(i / 6);
+        const gx = dx - 40 + col * 16, gz = dz - 32 + row * 17;
+        bx(gx, -75.4, gz + 3, 11, 0.8, 9, memberById(g.by).locker); // 누가 줬는지: 그 친구 색 쪽지
         push();
-        translate(dx - 30 + i * 15, -76, dz - 22 + (i % 2) * 6);
-        rotateY(i * 0.7);
-        scale(0.55);
+        translate(gx, -76, gz);
+        rotateY(i * 0.7 + 0.3);
+        scale(0.5);
         drawItem(g.item, 1);
         pop();
-        // 누가 줬는지: 그 친구 색 쪽지
-        bx(dx - 30 + i * 15, -76, dz - 8, 9, 1, 7, memberById(g.by).locker);
       });
       if (pet.trap && !(this._trap && m.id === this.me.id && millis() > this._trap.t0)) {
         push();

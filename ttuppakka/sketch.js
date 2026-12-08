@@ -16,6 +16,7 @@ function setup() {
     UI.init();
     Game.go(Store.me ? "intro" : "intro");
     booted = true;
+    Sensors._bindKeys(); // 카메라 켜기 전에도 손가락·마우스·키보드 입력은 받게
     if (Store.fbError) setTimeout(() => UI.toast("친구들이랑 연결이 안 됐어 · 지금은 이 기기에만 저장돼"), 1500);
   });
 }

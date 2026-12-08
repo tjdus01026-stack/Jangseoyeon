@@ -140,6 +140,9 @@ canvas { display: block; }
 /* ---------- 매점 ---------- */
 .shopbox { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(860px, 78vw); background: rgba(255,253,246,.96); border: 4px solid #2b2b38; border-radius: 26px; box-shadow: 0 8px 0 #2b2b38; padding: 10px; animation: up .3s ease-out; }
 .shopgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.shoptabs { display: flex; gap: 6px; margin: 0 0 8px; flex-wrap: wrap; }
+.stab { font-family: inherit; font-size: 16px; padding: 5px 16px; border: 3px solid #2b2b38; border-radius: 999px; background: #fff; color: #2b2b38; cursor: pointer; box-shadow: 0 3px 0 #2b2b38; }
+.stab.on { background: #ff7aa2; color: #fff; }
 @media (max-width: 760px) { .shopgrid { grid-template-columns: repeat(3, 1fr); } }
 .sitem { font-family: inherit; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 3px solid #2b2b38; border-radius: 14px; background: #fff; cursor: pointer; box-shadow: 0 3px 0 #2b2b38; color: #2b2b38; text-align: left; }
 .sitem:active { transform: translateY(3px); box-shadow: 0 0 0 #2b2b38; }
@@ -511,7 +514,7 @@ button, .btn, .tag, .tape, .sitem, .gcard, .member, .nearbtns button { touch-act
 
   /* 처음 화면 */
   .intro { top: calc(52px + env(safe-area-inset-top)); }
-  .title { font-size: clamp(36px, 12vw, 58px); -webkit-text-stroke: 2px #2b2b38; text-shadow: 0 4px 0 #2b2b38; }
+  .title { font-size: clamp(32px, 10.5vw, 58px); -webkit-text-stroke: 2px #2b2b38; text-shadow: 0 4px 0 #2b2b38; }
   .title.small { font-size: clamp(26px, 8vw, 40px); }
   .guide { font-size: 17px; }
   .members { gap: 6px; flex-wrap: nowrap; }
@@ -535,7 +538,9 @@ button, .btn, .tag, .tape, .sitem, .gcard, .member, .nearbtns button { touch-act
 
   /* 매점 */
   .shopbox { width: calc(100vw - 16px); bottom: calc(8px + env(safe-area-inset-bottom)); padding: 8px; border-radius: 22px; }
-  .shopgrid { grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 54vh; overflow-y: auto; padding: 2px 2px 6px; }
+  .shopgrid { grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 46vh; overflow-y: auto; padding: 2px 2px 6px; }
+  .shoptabs { gap: 4px; margin-bottom: 6px; }
+  .stab { font-size: 14px; padding: 4px 11px; }
   .sitem { padding: 4px 6px; gap: 4px; }
   .sitem b { font-size: 15px; }
   .sitem .eff { font-size: 11px; }
@@ -627,3 +632,23 @@ button, .btn, .tag, .tape, .sitem, .gcard, .member, .nearbtns button { touch-act
   .thermo .tube { height: 40vh; }
   .wheelhint { font-size: 12px; bottom: 6px; }
 }
+
+/* ---------- 학년 변신 (캐릭캐릭 체인지) ---------- */
+body.henshin #ui > *:not(.henshinUI):not(.flash) { visibility: hidden; }
+.henshinUI { position: absolute; inset: 0; pointer-events: none; z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(3vh + env(safe-area-inset-bottom)); }
+.henshinUI .hs-box { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.92); border: 4px solid #2b2b38; border-radius: 999px; padding: 6px 20px 8px; box-shadow: 0 5px 0 #2b2b38; animation: hsPop .55s cubic-bezier(.2,1.6,.4,1) both; }
+.henshinUI .hs-name { font-family: "Galmuri11", sans-serif; font-weight: bold; font-size: 22px; color: #2b2b38; }
+.henshinUI .hs-stage { font-family: "Galmuri14", "Galmuri11", sans-serif; font-size: clamp(32px, 7vw, 54px); line-height: 1; color: #ff5d95; -webkit-text-stroke: 1.5px #2b2b38; }
+.henshinUI .hs-sub { font-family: "Galmuri11", sans-serif; font-weight: bold; font-size: 22px; color: #2b2b38; }
+.henshinUI.out .hs-box { animation: hsOut .45s ease-in both; }
+@keyframes hsPop { 0% { transform: scale(.2) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes hsOut { to { transform: scale(1.3); opacity: 0; } }
+
+/* ---------- 카톡으로 말 걸기 ---------- */
+.talkbtn { background: #fee500 !important; color: #2b2b38 !important; }
+.talkcard { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70; width: min(380px, 92vw); background: #fffdf6; border: 4px solid #2b2b38; border-radius: 22px; box-shadow: 0 6px 0 #2b2b38; padding: 12px 14px 8px; text-align: center; animation: up .3s ease-out; transition: opacity .8s; }
+.talkcard.fade { opacity: 0; }
+.talkcard .tc-line { font-size: 16px; color: #2b2b38; margin-bottom: 6px; }
+.talkcard .tc-msg { display: inline-block; background: #fee500; color: #2b2b38; font-size: 15px; padding: 7px 12px; border-radius: 14px 14px 14px 4px; margin-bottom: 4px; text-align: left; }
+.talkcard .btn.pink { background: #fee500; color: #2b2b38; }
+.notepop.came .sub { margin: 2px 0 6px; }

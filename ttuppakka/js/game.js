@@ -31,6 +31,7 @@ const Game = {
     else doGo();
   },
   draw(dt) {
+    if (Henshin.active) { Henshin.draw(dt); return; } // 학년 변신 중엔 화면 전체가 변신 장면
     if (this.current) this.current.draw(dt);
     if (this.viewer && this.viewer.vp) this.viewer.vp.update();
   },
@@ -253,11 +254,13 @@ const Game = {
       high5: ["🙌", `${from.name}${josa(from.name, "이가", "가")} 하이파이브 하고 갔어`, "🙌 나도 하이파이브"],
       hug: ["🤗", `${from.name}${josa(from.name, "이가", "가")} 꼭 안아 주고 갔어`, "🤗 나도 안아 주기"],
       poke: ["👉", `${from.name}${josa(from.name, "이가", "가")} 콕 찌르고 도망감`, "👉 나도 콕"],
+      came: ["", `${from.name}${josa(from.name, "이가", "가")} 네 카톡 보고 들어왔어 · 둘 다 하트 +${CONFIG.heart.talk}`, "카톡 이어가기"],
     }[n.kind];
     const el = this._noteEl = UI.el("div", "notepop " + n.kind, `<div class="np-icon">${info[0]}</div>${Portraits.img(from, "np-face")}<div class="np-txt">${info[1]}</div>`);
     n.kind === "wake" ? SND.bell() : SND.pop();
     const row = UI.el("div", "row", "", el);
     const done = async (back) => {
+      if (back && n.kind === "came") { Talk.send("again", { to: n.from }); back = false; } // 공유창은 누른 그 순간에 열어야 해서 먼저
       el.remove();
       await Store.openVideo(n.id);
       if (back) { await Store.sendNote(me.id, n.from, n.kind); UI.toast(`${info[0]} ${from.name}한테 보냈어`); }

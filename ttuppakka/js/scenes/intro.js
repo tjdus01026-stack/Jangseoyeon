@@ -15,7 +15,7 @@ Game.register("intro", {
   _pick() {
     UI.clear();
     const box = UI.el("div", "intro passthru-bg", "");
-    UI.el("h1", "title pop", `뚜빠까 <span class="pink">키우기</span>`, box);
+    UI.el("h1", "title pop", `뚜와빠까 <span class="pink">키우기</span>`, box);
     UI.el("p", "guide", "너는 누구야?", box);
     const row = UI.el("div", "members", "", box);
     this.sel = Store.settings.me;

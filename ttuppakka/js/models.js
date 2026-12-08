@@ -50,10 +50,12 @@ const LP = {
 // ---------------------------------------------------------------
 // 그리기 도우미
 // ---------------------------------------------------------------
+// 변신 중 하얀 실루엣: 이게 정해져 있으면 모든 조각을 이 색으로
+let KID_TINT = null;
 function bx(x, y, z, w, h, d, c) {
   push();
   translate(x, y, z);
-  fill(c);
+  fill(KID_TINT || c);
   box(w, h, d);
   pop();
 }
@@ -81,7 +83,7 @@ function part(geom, x, y, z, sx, sy, sz, c) {
   push();
   translate(x, y, z);
   scale(sx, sy, sz);
-  fill(c);
+  fill(KID_TINT || c);
   model(geom);
   pop();
 }
@@ -100,10 +102,12 @@ const Cam = {
   eye: [0, -420, 900],
   target: [0, -90, -80],
   fov: 0.85,
-  set(eye, target, fov) {
+  // fit: 세로 화면(폰)에서도 꼭 보여야 하는 가로 반폭 (target 거리 기준, 월드 단위)
+  set(eye, target, fov, fit) {
     this.eye = eye.slice();
     this.target = target.slice();
     if (fov) this.fov = fov;
+    this.fit = fit || 0;
   },
   ease(eye, target, a = 0.05) {
     for (let i = 0; i < 3; i++) {
@@ -151,8 +155,13 @@ const Cam = {
   // 세로 화면(폰)에서는 위아래 시야를 넓혀서, 가로 시야가 노트북 화면과 비슷하게 보이게
   fovY() {
     const asp = width / height, ref = 1.5;
-    if (asp >= ref) return this.fov;
-    return Math.min(2.1, 2 * Math.atan(Math.tan(this.fov / 2) * (ref / asp)));
+    let f = asp >= ref || this.noWiden ? this.fov : Math.min(2.1, 2 * Math.atan(Math.tan(this.fov / 2) * (ref / asp)));
+    if (this.fit) {
+      // 꼭 보여야 하는 폭(선생님 등)이 화면 밖으로 나가지 않게 더 넓힘
+      const d = Math.hypot(this.eye[0] - this.target[0], this.eye[1] - this.target[1], this.eye[2] - this.target[2]) || 1;
+      f = Math.max(f, 2 * Math.atan(this.fit / d / asp));
+    }
+    return Math.min(2.3, f);
   },
   apply() {
     perspective(this.fovY(), width / height, 5, 20000);

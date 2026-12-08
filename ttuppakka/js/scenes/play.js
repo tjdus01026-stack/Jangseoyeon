@@ -129,6 +129,7 @@ Game.register("play", {
       if (soothe && this.win) await Store.patchPet(m.id, { sulk: null });
       SND.sparkle();
       UI.toast(soothe && this.win ? `🌤️ 뚜뚜 기분 풀림 · 💗 +${add}` : `💌 ${m.name} 사물함에 쏙 · 💗 내 칸 +${add}${r.leveled ? " · ✨ 변신!" : ""}`, 2600);
+      if (!soothe) Talk.queued = { kind: "video", o: { to: m.id, game: this.g.name }, line: `${m.name}한테 영상 왔다고 카톡으로도 말해 줄까?` };
       setTimeout(() => Game.go("school", { from: this.from }, true), 700);
     };
     UI.button(`💌 ${m.name}한테 보내기`, () => send(true), "big pink", row);

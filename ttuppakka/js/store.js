@@ -155,7 +155,7 @@ const Store = {
       if (next.hearts[by] < cap) next.hearts[by] = Math.min(cap, next.hearts[by] + eff.heart);
     }
     if (eff.deco && !next.deco.includes(eff.deco)) next.deco = next.deco.concat([eff.deco]);
-    if (opts.leave && by) next.gifts = (cur.gifts || []).concat([{ item: kind, by, at: this.now() }]).slice(-8);
+    if (opts.leave && by) next.gifts = (cur.gifts || []).concat([{ item: kind, by, at: this.now() }]).slice(-12);
     // 변신!
     let leveled = false;
     const chk = this.canEvolve(Object.assign({}, next, { stage: next.level }));
@@ -269,15 +269,24 @@ const Store = {
     await this._refresh();
   },
   // 영상이 아닌 '쪽지' (깨우기·하이파이브·안아주기·콕) — 같은 목록에 저장하되 사물함엔 안 보임
-  isNote(v) { return ["wake", "high5", "hug", "poke"].includes(v.kind); },
+  isNote(v) { return ["wake", "high5", "hug", "poke", "came"].includes(v.kind); },
+  isVid(v) { return !this.isNote(v) && v.kind !== "talk"; }, // 카톡 기록(talk)은 영상 목록에 안 나옴
   inbox(id) {
-    return this.videos.filter((v) => v.to === id && !this.isNote(v)).sort((a, b) => b.createdAt - a.createdAt);
+    return this.videos.filter((v) => v.to === id && this.isVid(v)).sort((a, b) => b.createdAt - a.createdAt);
   },
   outbox(id) {
-    return this.videos.filter((v) => v.from === id && !this.isNote(v)).sort((a, b) => b.createdAt - a.createdAt);
+    return this.videos.filter((v) => v.from === id && this.isVid(v)).sort((a, b) => b.createdAt - a.createdAt);
   },
   unread(id) {
-    return this.videos.filter((v) => v.to === id && !v.opened && !this.isNote(v)).length;
+    return this.videos.filter((v) => v.to === id && !v.opened && this.isVid(v)).length;
+  },
+  // 카톡 링크로 누가 들어왔는지 기록
+  async claimTalk(id, who) {
+    const v = this.videos.find((x) => x.id === id);
+    if (this.mode === "firebase") {
+      try { await this._col("videos").doc(id).update({ came: firebase.firestore.FieldValue.arrayUnion(who) }); } catch (e) {}
+    } else if (v) await this._patch("videos", id, { came: (v.came || []).concat([who]) });
+    await this._refresh();
   },
   notes(id) {
     return this.videos.filter((v) => v.to === id && !v.opened && this.isNote(v)).sort((a, b) => a.createdAt - b.createdAt);
