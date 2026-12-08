@@ -1,80 +1,47 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
   <head>
-    <meta charset="UTF-8" />
-    <!-- 모바일 필수: 이 태그가 없으면 폰에서 PC용 화면처럼 축소되어 터치가 스크롤/확대로 해석됨 -->
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"
-    />
-    <title>과제 모음</title>
-    <style>
-      /* 허브 페이지는 절대 스크롤/선택되지 않게 고정 (아이폰에서 터치가 페이지 스크롤로 새는 것 방지) */
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-        overflow: hidden;
-        overscroll-behavior: none;
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-        font-family: sans-serif;
-      }
-      /* 왼쪽 메뉴 */
-      #menu {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100px;
-        height: 100%;
-        padding: 20px;
-        box-sizing: border-box;
-        background: #fff;
-      }
-      #menu a {
-        display: block;
-        margin-bottom: 10px;
-        cursor: pointer;
-        color: blue;
-      }
-      /* iframe 영역: 메뉴(100px)를 뺀 나머지 화면 전체 */
-      #stage {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 100px;
-        overflow: hidden;
-      }
-      #viewer {
-        display: block;
-        width: 100%;
-        height: 100%;
-        border: 0;
-      }
-    </style>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#f6efe2" />
+    <title>뚜빠까 키우기 — 막내랑 언니들의 학교 다마고치</title>
+    <link rel="preload" href="fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- p5.js 1.x -->
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+    <!-- ml5.js : faceMesh(얼굴·고개 기울기) + handPose(손) -->
+    <script src="https://cdn.jsdelivr.net/npm/ml5@1.2.1/dist/ml5.min.js"></script>
+    <!-- Firebase (선택): js/firebase-config.js 를 채우면 넷이 각자 기기에서 같은 학교 -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   </head>
   <body>
-    <div id="menu">
-      <a onclick="loadHomework('Homework1')">Homework1</a>
-      <a onclick="loadHomework('Homework2')">Homework2</a>
-      <a onclick="loadHomework('Homework3')">Homework3</a>
-      <a onclick="loadHomework('0928 소과제')">0928 소과제</a>
-      <a onclick="loadHomework('1005 소과제')">1005 소과제</a>
-      <a onclick="loadHomework('memomart')">memomart</a>
-    </div>
+    <div id="ui"></div>
 
-    <div id="stage">
-      <!-- 처음 열었을 때 보여줄 과제 -->
-      <iframe id="viewer" src="Homework1/index.html"></iframe>
-    </div>
-
-    <script>
-      // 메뉴 클릭 시 iframe에 해당 폴더의 index.html을 불러옴
-      function loadHomework(folderName) {
-        document.getElementById("viewer").src = folderName + "/index.html";
-      }
-    </script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/sensors.js"></script>
+    <script src="js/recorder.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/chars.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/vplayer.js"></script>
+    <script src="js/mailfx.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/games.js"></script>
+    <script src="js/scenes/intro.js"></script>
+    <script src="js/scenes/school.js"></script>
+    <script src="js/scenes/shop.js"></script>
+    <script src="js/scenes/locker.js"></script>
+    <script src="js/scenes/play.js"></script>
+    <script src="js/scenes/roof.js"></script>
+    <script src="sketch.js"></script>
   </body>
 </html>
