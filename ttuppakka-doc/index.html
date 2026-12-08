@@ -54,6 +54,20 @@
     strong { font-weight: 800; }
     mark { background: linear-gradient(transparent 55%, #ffd2e1 55%); color: inherit; padding: 0 1px; }
 
+    .pq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .pq .card h4 { font-family: var(--pixel); font-size: 17px; margin: 0 0 8px; }
+    .pq .card p { font-size: 15px; margin: 0 0 8px; }
+    .pq .card ul { margin: 0; padding-left: 18px; font-size: 15px; }
+    .pq .card li { margin-bottom: 6px; }
+    .pq .card.prob { background: #eef3ff; }
+    .pq .card.sol { background: var(--pink-soft); }
+    .pq .card.why { background: #fff6c2; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+    .chip { font-family: var(--pixel); font-size: 13px; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; background: var(--paper); }
+    .four { display: flex; gap: 14px; flex-wrap: wrap; margin: 4px 0 16px; }
+    .four figure { margin: 0; text-align: center; font-family: var(--pixel); font-weight: 700; font-size: 14px; }
+    .four img { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; }
+    .four figure.love img { border-color: var(--pink); box-shadow: 0 0 0 3px #ffd2e1; }
     .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 18px 20px; box-shadow: 0 5px 0 var(--ink); }
     .grid { display: grid; gap: 16px; }
     .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -134,6 +148,7 @@
     footer .btns { margin: 12px 0 8px; }
 
     @media (max-width: 760px) {
+      .pq { grid-template-columns: 1fr; }
       .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .who, .devices { grid-template-columns: 1fr; }
       .flow { grid-template-columns: 1fr; }
@@ -172,25 +187,22 @@
   <div class="wrap">
     <span class="course">인터랙션 디자인 기말 · A web app can be a home-cooked meal</span>
     <h1>뚜와빠까 <span class="p">키우기</span></h1>
-    <div class="sub">막내랑 언니들의 학교 다마고치</div>
-    <p class="lead">고등학교 친구 넷이 <strong>서로의 캐릭터를 몸으로 하는 미니 게임으로 키워 주는</strong> 웹앱. 게임하다 찍힌 내 모습은 받는 친구의 말투로 꾸며져 도착하고, 거기서 터진 웃음은 <strong>진짜 카톡 대화</strong>로 이어진다.</p>
+    <div class="sub">고등학교 친구 넷의 학교 다마고치</div>
+    <p class="lead">서로의 캐릭터를 <strong>몸으로 하는 미니 게임</strong>으로 키워 주는 웹앱. 게임하다 찍힌 내 모습은 받는 친구가 웃을 수 있게 꾸며져 도착하고, 그 웃음은 <strong>진짜 카톡 대화</strong>로 이어진다.</p>
     <div class="btns">
       <a class="btn pink" href="https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/" target="_blank" rel="noopener">▶ 웹앱 열기</a>
       <a class="btn" href="#video">실사용 영상</a>
-      <a class="btn" href="#develop">피드백 이후 바뀐 것</a>
       <span class="printlink">웹앱: https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/</span>
     </div>
-    <div class="heroimg"><img src="img/intro.jpg" alt="첫 화면. 교실에 뚜뚜·와와·빠빠·까까 네 캐릭터가 서 있고, 위에 '너는 누구야?' 선택 칸이 있다." /></div>
+    <div class="heroimg"><img src="img/intro.jpg" alt="첫 화면. 교실에 뚜뚜·와와·빠빠·까까 네 캐릭터가 서 있다." /></div>
   </div>
 </header>
 
 <nav class="toc">
   <div class="wrap">
     <a href="#overview">한눈에</a>
-    <a href="#concept">컨셉</a>
-    <a href="#who">대상</a>
-    <a href="#context">사용 맥락</a>
-    <a href="#body">몸 입력</a>
+    <a href="#who">대상·맥락</a>
+    <a href="#how">작동 방식</a>
     <a href="#screens">화면</a>
     <a href="#develop">피드백·디벨롭</a>
     <a href="#video">실사용 영상</a>
@@ -199,210 +211,155 @@
 </nav>
 
 <main>
-  <!-- 한눈에 -->
   <section id="overview">
     <div class="wrap">
       <div class="eyebrow">OVERVIEW</div>
       <h2>한눈에</h2>
-      <div class="grid g4 facts">
-        <div class="card"><div class="k">누구를 위해</div><div class="v">우리 넷<small>막내 뚜뚜 + 언니 와와·빠빠·까까 (고등학교 친구)</small></div></div>
-        <div class="card"><div class="k">무엇으로 조작</div><div class="v">얼굴 · 손 · 입김 · 박수<small>카메라(얼굴·손 인식) + 마이크</small></div></div>
-        <div class="card"><div class="k">언제 · 어디서</div><div class="v">각자 쉬는 틈 1~2분<small>서로 다른 곳에서, 각자의 폰으로</small></div></div>
-        <div class="card"><div class="k">기간</div><div class="v">12월 한 달<small>12월 24일 밤 옥상 집합 → 25일 뚜뚜 생일 피날레</small></div></div>
+      <div class="pq">
+        <div class="card prob">
+          <h4>문제</h4>
+          <p>고등학교 때는 매일 만나서 서로의 애정 표현을 <strong>몸으로 보고</strong> 알았다. 뚜뚜는 뽀뽀하려고 들이대고, 나머지 셋은 피하면서 욕하는 게 우리 넷이 친한 방식이었다.</p>
+          <p>지금은 흩어져서 <strong>카톡 텍스트로만</strong> 대화한다. 표정과 몸짓이 빠지니 같은 말도 다르게 읽혀 오해가 생기고, 답이 어긋나고, 점점 서먹해진다.</p>
+        </div>
+        <div class="card sol">
+          <h4>해결</h4>
+          <p>텍스트 대신 <strong>몸과 표정</strong>을 다시 주고받게 한다.</p>
+          <ul>
+            <li>친구 캐릭터를 키우려면 몸으로 미니 게임을 해야 하고, 그 한 판이 녹화돼서 친구에게 간다.</li>
+            <li>영상은 받는 사람에 맞게 꾸며진다. 뚜뚜에게는 <strong>사랑 버전</strong>, 나머지 셋에게는 <strong>웃긴 버전</strong>.</li>
+            <li>거기서 터진 웃음을 핑계로 카톡을 보내고, 친구가 그 카톡을 보고 들어오면 둘 다 캐릭터가 자란다.</li>
+          </ul>
+        </div>
+        <div class="card why">
+          <h4>왜 이 웹앱이어야 하나</h4>
+          <ul>
+            <li><strong>카톡</strong>은 글자만 간다. 이 앱은 카메라로 몸짓과 표정을 그대로 담는다.</li>
+            <li><strong>영상통화</strong>는 같은 시간에 만나야 하고, <strong>영상 메신저</strong>는 같은 영상이 모두에게 똑같이 간다. 이 앱은 각자 편한 때에 하고, 우리 넷이 애정을 표현하던 방식대로 받는 사람마다 다르게 바꿔 보낸다.</li>
+            <li><strong>보통 게임</strong>은 혼자 점수를 올린다. 여기서는 내 캐릭터를 친구만 키울 수 있다.</li>
+            <li>설치 없이 <strong>링크 하나</strong>로 열려서, 카톡에서 링크를 누르면 바로 친구 캐릭터 앞으로 온다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip">대상: 고등학교 친구 넷</span>
+        <span class="chip">입력: 얼굴 · 손 · 입김 · 박수</span>
+        <span class="chip">맥락: 각자 쉬는 틈 1~2분, 폰으로</span>
       </div>
     </div>
   </section>
 
-  <!-- 컨셉 -->
-  <section id="concept">
-    <div class="wrap">
-      <div class="eyebrow">CONCEPT</div>
-      <h2>내 캐릭터는 내가 못 키운다</h2>
-      <p>교실에 우리 넷을 닮은 캐릭터가 앉아 있다. 규칙은 하나, <mark>내 캐릭터는 친구들이 챙겨 줘야만 자란다.</mark> 캐릭터마다 하트 칸이 세 개 있는데, 친구 셋이 한 칸씩 맡는다. 그 칸은 그 친구가 <strong>직접 몸으로 놀아 줘야</strong>만 찬다. 세 칸이 다 차면 캐릭터가 고1 → 고2 → 고3 → 스무 살로 변신한다.</p>
-      <p>놀아 주는 방법은 미니 게임이다. 칠판을 손으로 닦고, 컵라면을 후후 불고, 박수로 모기를 잡고, 고개를 기울여 분필을 피한다. 게임 한 판은 녹화돼서 그 캐릭터 주인한테 간다. 이때 영상은 <strong>받는 사람의 말투로 번역</strong>된다. 글씨 없이 연출만 바뀐다.</p>
-      <div class="scroll"><table class="tbl">
-        <tr><th>보낸 사람 → 받는 사람</th><th>도착하는 버전</th><th>왜 이렇게</th></tr>
-        <tr><td>언니 → 뚜뚜</td><td class="love">💗 사랑 버전<br><span class="muted">핑크 화면, 볼 발그레, 하트 뿅뿅, 날개</span></td><td>표현을 못 하는 언니들의 무표정한 칠판 닦기가, 뚜뚜가 알아듣는 말(애정)로 도착한다.</td></tr>
-        <tr><td>뚜뚜 → 언니</td><td class="fun">🐶 강아지 막내 버전<br><span class="muted">얼굴이 볼록 거울처럼 휘고, 혀 할짝, 물개 박수</span></td><td>들이대는 막내를 놀리며 받아치던 언니들의 말투 그대로, 웃긴 막내로 도착한다.</td></tr>
-        <tr><td>언니 ↔ 언니</td><td class="fr">🖼️ 박제 버전<br><span class="muted">펜 낙서, 플래시, 진 장면 리플레이 → 금색 액자</span></td><td>언니끼리는 서로 놀리는 게 애정이라, 웃긴 순간을 액자에 박제한다.</td></tr>
-      </table></div>
-      <p class="muted" style="margin-top:12px">이 앱은 익명의 다수가 아니라 이 넷만을 위해 만들었다. 캐릭터의 머리 모양과 옷, 막내의 고개 홱(삐짐), 언니들의 🖕, 12월 25일 생일까지 전부 우리 넷한테서 가져왔다.</p>
-    </div>
-  </section>
-
-  <!-- 대상 -->
   <section id="who">
     <div class="wrap">
-      <div class="eyebrow">WHO</div>
-      <h2>대상: 막내 하나, 언니 셋</h2>
-      <div class="who">
-        <div class="card">
-          <div class="person maknae">
-            <img src="img/char-ddu.png" alt="뚜뚜 캐릭터 얼굴" />
-            <div>
-              <div class="nm">뚜뚜 <span class="role">막내</span></div>
-              <p style="margin:4px 0 0">애정 표현이 직진이다. 먼저 연락하고, 들이대고, "언니 보고 싶어"를 말로 한다. 단톡방은 거의 뚜뚜 혼자 굴린다. 마음이 상하면 숨기지 않고 고개를 홱 돌린다. 생일은 12월 25일.</p>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="unnis">
-            <figure><img src="img/char-wa.png" alt="와와 캐릭터 얼굴" />와와</figure>
-            <figure><img src="img/char-ppa.png" alt="빠빠 캐릭터 얼굴" />빠빠</figure>
-            <figure><img src="img/char-kka.png" alt="까까 캐릭터 얼굴" />까까</figure>
-          </div>
-          <div class="person"><div><div class="nm">와와 · 빠빠 · 까까 <span class="role">언니</span></div>
-          <p style="margin:4px 0 0">무뚝뚝하다. 아끼는 마음은 있지만 말로 하는 대신 장난과 욕으로 받아친다. 먼저 연락하는 일이 거의 없고, 셋끼리는 따로 잘 이야기하지 않는다.</p></div></div>
-        </div>
+      <div class="eyebrow">WHO · CONTEXT</div>
+      <h2>대상과 사용 맥락</h2>
+      <div class="four">
+        <figure class="love"><img src="img/char-ddu.png" alt="뚜뚜 캐릭터 얼굴" />뚜뚜 💗</figure>
+        <figure><img src="img/char-wa.png" alt="와와 캐릭터 얼굴" />와와</figure>
+        <figure><img src="img/char-ppa.png" alt="빠빠 캐릭터 얼굴" />빠빠</figure>
+        <figure><img src="img/char-kka.png" alt="까까 캐릭터 얼굴" />까까</figure>
       </div>
-      <h3>관계와 문제</h3>
-      <p>넷은 고등학교 친구다. 학교 다닐 때는 뚜뚜가 언니들한테 들이대고, 언니들이 피하면서 욕하는 게 넷의 놀이였다. 졸업하고 흩어진 뒤로 자주 못 보게 되면서 그 놀이가 사라졌다. 지금은 <strong>표현을 뚜뚜만 하고</strong>, 언니들은 단톡을 읽고 넘어가는 일이 많다. 서로 싫어서가 아니라 <mark>애정을 표현하는 방식이 달라서</mark> 생기는 어긋남이다. 뚜뚜는 '나만 좋아하나' 싶어 서운하고, 언니들은 뭐라고 답해야 할지 몰라 머쓱하다.</p>
-      <div class="scroll"><table class="tbl">
-        <tr><th>원래 문제</th><th>앱 안의 장치</th></tr>
-        <tr><td>언니들이 먼저 연락을 안 함</td><td>🙋 나를 보며 손짓하는 캐릭터 → "얘가 나 찾길래"라는 핑계 / 카톡으로 말 걸기</td></tr>
-        <tr><td>표현이 뚜뚜 쪽으로만 감</td><td>💗 하트 3칸: 언니 셋이 각자 놀아 줘야 뚜뚜 캐릭터가 큼</td></tr>
-        <tr><td>읽씹 · 일방통행</td><td>📩 봉투를 열어 보는 얼굴이 자동 답장으로 돌아감 / 📹 영상 편지 답장</td></tr>
-        <tr><td>같이 노는 장난이 사라짐</td><td>💡 동시에 켜면 교실 불이 켜지고 같이 박수 = 하이파이브 / 게임 중 친구 캐릭터 기습</td></tr>
-        <tr><td>언니 셋끼리 교류가 없음</td><td>🧨 물풍선·방귀 쿠션 몰래 설치 → 걸린 얼굴이 박제돼서 감 / 📷 주간 단체 사진</td></tr>
-        <tr><td>뚜뚜의 진짜 서운함</td><td>😤 고개 홱 = 삐짐 → 언니들 교실에 비 → ☔ 10초 달래기</td></tr>
-      </table></div>
-    </div>
-  </section>
-
-  <!-- 사용 맥락 -->
-  <section id="context">
-    <div class="wrap">
-      <div class="eyebrow">CONTEXT</div>
-      <h2>언제, 어디서, 어떤 상태로</h2>
+      <p>고등학교 때부터 친구인 우리 넷. 뚜뚜는 애정을 직진으로 표현하고, 와와·빠빠·까까는 장난과 욕으로 받아친다. 캐릭터의 머리 모양과 옷, 버릇까지 넷에게서 가져왔다.</p>
       <div class="grid g3 ctx">
-        <div class="card"><h4>언제</h4><p>수업 사이 쉬는 시간, 지하철, 자기 전처럼 혼자 있는 1~2분. 하루에 한두 번 연다. 길게 붙잡고 있을 필요가 없게 한 번에 하나만 하면 끝나도록 했다.</p></div>
-        <div class="card"><h4>어디서</h4><p>넷이 서로 다른 학교와 집에서, 각자 폰을 세로로 들고. 같은 교실을 공유해서, 누가 다녀갔는지(책상 위 선물, 쪽지)가 남는다.</p></div>
-        <div class="card"><h4>어떤 상태로</h4><p>카메라 앞에 얼굴이 보이는 상태. 소리를 낼 수 있으면 후후·박수 게임, 조용해야 하면 손으로 닦기·고개 기울이기 게임을 고른다.</p></div>
+        <div class="card"><h4>언제</h4><p>쉬는 시간, 지하철, 자기 전. 혼자 있는 1~2분.</p></div>
+        <div class="card"><h4>어디서</h4><p>서로 다른 곳에서 각자의 폰으로. 같은 교실이 공유돼서 누가 다녀갔는지 남는다.</p></div>
+        <div class="card"><h4>어떤 상태로</h4><p>얼굴이 카메라에 보이게. 소리를 낼 수 있으면 후후·박수, 조용해야 하면 닦기·기울이기.</p></div>
       </div>
-      <h3>한 번 켰을 때 (1~2분)</h3>
+      <h3>한 번 켰을 때</h3>
       <ol class="steps">
-        <li><strong>도착한 편지 열기</strong> — 친구가 보낸 영상이 봉투로 뜬다. 보는 동안 내 얼굴이 찍혀서 자동 답장이 된다 (원하면 끌 수 있음).</li>
-        <li><strong>누가 날 찾나 보기</strong> — 나를 보며 손짓하는 캐릭터 = 그 캐릭터의 내 하트 칸이 비어 가는 중.</li>
-        <li><strong>하트 채우기 또는 챙기기</strong> — 미니 게임 한 판, 아니면 매점에서 산 물건 하나. 그리고 그 핑계로 카톡 한 줄.</li>
+        <li><strong>도착한 영상 열기</strong>: 보는 내 얼굴이 찍혀서 자동 답장이 된다.</li>
+        <li><strong>누가 날 찾나 보기</strong>: 나를 보며 손짓하는 캐릭터는 내 하트 칸이 비어 가는 중.</li>
+        <li><strong>하트 채우기</strong>: 미니 게임 한 판, 그리고 그 핑계로 카톡 한 줄.</li>
       </ol>
-      <h3>같이 있는 순간</h3>
-      <p>둘 이상이 우연히 동시에 켜면 교실 불이 켜지고 "와와 접속 중"이 뜬다. 2초 안에 같이 박수를 치면 🙌 하이파이브가 된다. 그리고 <strong>12월 24일 20시</strong>, 교실 뒷문 옥상이 열린다. 산타가 뚜뚜의 생일 케이크를 훔쳐 가고, 언니 셋은 후후 불어 산타를 불태우고 뚜뚜는 박수로 응원한다. 이기면 케이크를 되찾고, 미니 뚜뚜가 왕관을 쓰고, 그동안 뚜뚜한테 간 사랑 버전 영상 상영회가 열린다. 언니들도 이날 처음으로 자기 영상이 뚜뚜한테 어떻게 갔는지 본다.</p>
     </div>
   </section>
 
-  <!-- 몸 입력 -->
-  <section id="body">
+  <section id="how">
     <div class="wrap">
-      <div class="eyebrow">BODY INPUT</div>
-      <h2>몸으로 하는 입력</h2>
-      <p>마우스와 키보드 없이, 폰 카메라와 마이크로 몸을 읽는다. 게임을 하려고 자연스럽게 한 동작이 받는 친구에게는 애교나 놀림거리로 읽히도록 동작을 골랐다.</p>
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2>작동 방식</h2>
+      <p>캐릭터마다 하트 칸이 셋 있고, 나머지 친구 셋이 한 칸씩 맡는다. 그 칸은 <mark>그 친구가 직접 몸으로 놀아 줘야만</mark> 찬다. 세 칸이 다 차면 고1 → 고2 → 고3 → 스무 살로 변신한다.</p>
       <div class="scroll"><table class="tbl">
-        <tr><th>동작</th><th>읽는 방법</th><th>미니 게임 (긴장 장치)</th><th>받는 쪽에서는</th></tr>
-        <tr><td>🤚 화면 닦기</td><td>손 인식 · 화면 끌기</td><td>칠판 지우기 — 선생님이 돌아보면 얼음</td><td><span class="love">미니 뚜뚜 쓰다듬기</span> · <span class="fun">혀로 할짝</span> · <span class="fr">두건 청소부</span></td></tr>
-        <tr><td>😮‍💨 후후 불기</td><td>마이크 입김 세기</td><td>컵라면 식히기 — 너무 세게 불면 엎어짐</td><td><span class="love">하트 방울 + 쪽</span> · <span class="fun">복어처럼 부풀다 피슝</span> · <span class="fr">콧수염</span></td></tr>
-        <tr><td>👏 박수</td><td>박수 소리 + 손 위치</td><td>모기 잡기 — 벌을 치면 쏘임</td><td><span class="love">하트 폭죽</span> · <span class="fun">물개 박수</span> · <span class="fr">심벌즈 원숭이</span></td></tr>
-        <tr><td>🙆 고개 기울이기</td><td>얼굴 인식 (기울기)</td><td>분필 피하기 — 휘어 오는 분필</td><td><span class="love">애교</span> · <span class="fun">강아지 갸웃</span> · <span class="fr">와이퍼</span></td></tr>
-        <tr><td>😤 고개 홱</td><td>얼굴 인식 (0.5초 돌림)</td><td>뚜뚜만 — 삐짐</td><td>언니들 교실 창밖에 비, 미니 뚜뚜가 등 돌리고 팔짱</td></tr>
-        <tr><td>☔ 달래기</td><td>쓰다듬기·호호·박수 섞기</td><td>10초 안에 달래기</td><td>뚜뚜가 돌아보고 해가 남, 달래는 모습은 뚜뚜에게 사랑 버전으로</td></tr>
+        <tr><th>몸 동작</th><th>미니 게임</th><th class="love">뚜뚜가 받으면 💗 사랑</th><th class="fun">셋이 받으면 🤣 웃김</th></tr>
+        <tr><td>🤚 손으로 닦기</td><td>칠판 지우기 · 선생님이 돌아보면 얼음</td><td>미니 뚜뚜 쓰다듬기</td><td>혀로 할짝, 두건 청소부</td></tr>
+        <tr><td>😮‍💨 후후 불기</td><td>컵라면 식히기 · 세게 불면 엎어짐</td><td>하트 방울 + 쪽</td><td>복어처럼 부풀다 피슝</td></tr>
+        <tr><td>👏 박수</td><td>모기 잡기 · 벌을 치면 쏘임</td><td>하트 폭죽</td><td>물개 박수, 심벌즈 원숭이</td></tr>
+        <tr><td>🙆 고개 기울이기</td><td>분필 피하기 · 휘어 오는 분필</td><td>애교</td><td>강아지 갸웃, 와이퍼</td></tr>
+        <tr><td>😤 고개 홱</td><td>뚜뚜가 삐질 때</td><td colspan="2">친구들 교실에 비가 오고, 10초 동안 쓰다듬기·호호·박수로 달래 줘야 해가 난다</td></tr>
       </table></div>
-      <p class="muted" style="margin-top:10px">게임 도중에는 구경하던 친구 캐릭터가 화면으로 확 달려든다 (뚜뚜는 뽀뽀, 언니는 🖕). 놀라서 움찔한 반응도 그대로 녹화된다.</p>
+      <p class="muted" style="margin-top:10px">웃긴 버전에서는 얼굴이 볼록 거울처럼 휘거나, 진 장면이 금색 액자에 박제된다. 글씨 없이 연출만 바뀐다.</p>
     </div>
   </section>
 
-  <!-- 화면 -->
   <section id="screens">
     <div class="wrap">
       <div class="eyebrow">SCREENS</div>
       <h2>화면</h2>
-
-      <h3>교실</h3>
       <div class="grid g2">
-        <figure class="shot"><a href="img/school.jpg" target="_blank"><img src="img/school.jpg" alt="교실 전경" loading="lazy" /></a><figcaption><b>같이 있는 교실</b>앞문은 매점, 뒷문은 옥상, 왼쪽은 사물함. 지금 켜 있는 친구는 위에 "접속 중"이 뜨고, 같이 박수를 치면 하이파이브.</figcaption></figure>
-        <figure class="shot"><a href="img/panel.jpg" target="_blank"><img src="img/panel.jpg" alt="뚜뚜 캐릭터 돌보기 패널" loading="lazy" /></a><figcaption><b>친구 캐릭터 돌보기</b>밥 · 청결 게이지와 하트 3칸. 내 칸(나)이 비어 가면 캐릭터가 나를 보며 손짓한다. 💗 하트 채우기 → 게임, 노란 버튼 → 카톡.</figcaption></figure>
-        <figure class="shot"><a href="img/pick.jpg" target="_blank"><img src="img/pick.jpg" alt="게임 고르기 창" loading="lazy" /></a><figcaption><b>뭐 하고 놀까?</b>하트 채우기를 누르면 몸으로 하는 미니 게임 4개 중에 고른다.</figcaption></figure>
-        <figure class="shot"><a href="img/sulk.jpg" target="_blank"><img src="img/sulk.jpg" alt="뚜뚜가 삐진 교실" loading="lazy" /></a><figcaption><b>뚜뚜 삐짐</b>뚜뚜가 카메라 앞에서 고개를 홱 돌리면 언니들 교실에 먹구름. 언니가 10초 동안 달래 줘야 해가 난다.</figcaption></figure>
+        <figure class="shot"><a href="img/school.jpg" target="_blank"><img src="img/school.jpg" alt="교실" loading="lazy" /></a><figcaption><b>교실</b>지금 켜 있는 친구는 "접속 중". 같이 박수 치면 하이파이브.</figcaption></figure>
+        <figure class="shot"><a href="img/panel.jpg" target="_blank"><img src="img/panel.jpg" alt="친구 캐릭터 돌보기" loading="lazy" /></a><figcaption><b>친구 캐릭터 돌보기</b>밥 · 청결 · 하트 3칸. 하트 채우기는 게임, 노란 버튼은 카톡.</figcaption></figure>
       </div>
-      <div class="phones" style="margin-top:16px">
-        <figure class="shot"><a href="img/m-school.jpg" target="_blank"><img src="img/m-school.jpg" alt="폰 세로 화면 교실" loading="lazy" /></a><figcaption><b>폰 세로 화면</b></figcaption></figure>
-        <figure class="shot"><a href="img/m-panel.jpg" target="_blank"><img src="img/m-panel.jpg" alt="폰 세로 화면 돌보기 패널" loading="lazy" /></a><figcaption><b>패널이 아래에서 올라옴</b></figcaption></figure>
+      <h3>미니 게임</h3>
+      <div class="grid g4">
+        <figure class="shot"><a href="img/game-board.jpg" target="_blank"><img src="img/game-board.jpg" alt="칠판 지우기" loading="lazy" /></a><figcaption><b>칠판 지우기</b></figcaption></figure>
+        <figure class="shot"><a href="img/game-ramen.jpg" target="_blank"><img src="img/game-ramen.jpg" alt="컵라면 식히기" loading="lazy" /></a><figcaption><b>컵라면 식히기</b></figcaption></figure>
+        <figure class="shot"><a href="img/game-mosquito.jpg" target="_blank"><img src="img/game-mosquito.jpg" alt="모기 잡기" loading="lazy" /></a><figcaption><b>모기 잡기</b></figcaption></figure>
+        <figure class="shot"><a href="img/game-chalk.jpg" target="_blank"><img src="img/game-chalk.jpg" alt="분필 피하기" loading="lazy" /></a><figcaption><b>분필 피하기</b></figcaption></figure>
       </div>
-
-      <h3>미니 게임 4개</h3>
-      <div class="grid g2">
-        <figure class="shot"><a href="img/game-board.jpg" target="_blank"><img src="img/game-board.jpg" alt="칠판 지우기 게임" loading="lazy" /></a><figcaption><b>칠판 지우기 · 손으로 닦기</b>선생님이 칠판에 쓰는 동안 몰래 지운다. 기침하고 돌아보면 얼음.</figcaption></figure>
-        <figure class="shot"><a href="img/game-ramen.jpg" target="_blank"><img src="img/game-ramen.jpg" alt="컵라면 식히기 게임" loading="lazy" /></a><figcaption><b>컵라면 식히기 · 후후</b>왼쪽 온도계를 초록 구간으로. 너무 세게 불면 출렁이다 엎어진다.</figcaption></figure>
-        <figure class="shot"><a href="img/game-mosquito.jpg" target="_blank"><img src="img/game-mosquito.jpg" alt="모기 잡기 게임" loading="lazy" /></a><figcaption><b>모기 잡기 · 박수</b>조준 원이 빨개질 때 짝! 섞여 날아오는 벌을 치면 쏘인다.</figcaption></figure>
-        <figure class="shot"><a href="img/game-chalk.jpg" target="_blank"><img src="img/game-chalk.jpg" alt="분필 피하기 게임 시작 카드" loading="lazy" /></a><figcaption><b>분필 피하기 · 고개 기울이기</b>선생님이 던지는 분필을 고개를 기울여 피한다. 휘어 오는 분필은 반대쪽으로.</figcaption></figure>
-      </div>
-
       <h3>같은 장면, 받는 사람 버전</h3>
       <div class="grid g3">
-        <figure class="shot"><a href="img/video-love.jpg" target="_blank"><img src="img/video-love.jpg" alt="사랑 버전 영상" loading="lazy" /></a><figcaption><b>💗 언니 → 뚜뚜</b>하트 폭죽, 날개, 볼 발그레.</figcaption></figure>
-        <figure class="shot"><a href="img/video-puppy.jpg" target="_blank"><img src="img/video-puppy.jpg" alt="강아지 막내 버전 영상" loading="lazy" /></a><figcaption><b>🐶 뚜뚜 → 언니</b>얼굴이 볼록 거울처럼 휘고 화면이 확 당겨진다.</figcaption></figure>
-        <figure class="shot"><a href="img/video-frame.jpg" target="_blank"><img src="img/video-frame.jpg" alt="박제 버전 영상" loading="lazy" /></a><figcaption><b>🖼️ 언니 ↔ 언니</b>진 장면을 다시 보여 주고 찰칵, 금색 액자에 박제.</figcaption></figure>
+        <figure class="shot"><a href="img/video-love.jpg" target="_blank"><img src="img/video-love.jpg" alt="사랑 버전" loading="lazy" /></a><figcaption><b>💗 사랑 버전 (뚜뚜가 받을 때)</b></figcaption></figure>
+        <figure class="shot"><a href="img/video-puppy.jpg" target="_blank"><img src="img/video-puppy.jpg" alt="웃긴 버전, 얼굴 휘기" loading="lazy" /></a><figcaption><b>🤣 웃긴 버전 · 얼굴 휘기</b></figcaption></figure>
+        <figure class="shot"><a href="img/video-frame.jpg" target="_blank"><img src="img/video-frame.jpg" alt="웃긴 버전, 액자 박제" loading="lazy" /></a><figcaption><b>🤣 웃긴 버전 · 액자 박제</b></figcaption></figure>
       </div>
-      <p class="note">위 세 장은 실제 얼굴 대신 캐릭터 얼굴로 만든 테스트 영상을 넣어 찍었다. 실제로는 게임하는 친구의 얼굴이 나온다.</p>
-
-      <h3>자라기</h3>
-      <div class="grid g2">
-        <figure class="shot"><a href="img/henshin.jpg" target="_blank"><img src="img/henshin.jpg" alt="변신 장면" loading="lazy" /></a><figcaption><b>변신</b>하트 세 칸이 다 차면 화면 전체에 후광이 퍼지며 다음 학년으로 변신한다. 고2는 가방과 리본, 고3은 담요와 필승 머리띠와 다크서클, 스무 살은 염색과 선글라스.</figcaption></figure>
-        <figure class="shot"><a href="img/henshin-after.jpg" target="_blank"><img src="img/henshin-after.jpg" alt="변신 뒤 단톡 자랑 카드" loading="lazy" /></a><figcaption><b>변신하고 나면</b>"까까 변신한 거 단톡에 자랑할까?" 카드가 뜬다. 변신 사진이 붙어서 단톡으로 간다.</figcaption></figure>
-      </div>
-
-      <h3>매점 · 사물함 · 옥상</h3>
+      <p class="note">세 장 모두 실제 얼굴 대신 캐릭터 얼굴로 만든 테스트 영상으로 찍었다.</p>
+      <h3>자라기 · 특별한 순간</h3>
       <div class="grid g3">
-        <figure class="shot"><a href="img/shop.jpg" target="_blank"><img src="img/shop.jpg" alt="매점" loading="lazy" /></a><figcaption><b>매점</b>밥 · 청결 · 마음 · 꾸미기 · 장난 다섯 칸. 삼각김밥부터 우정 팔찌, 물풍선까지.</figcaption></figure>
-        <figure class="shot"><a href="img/locker.jpg" target="_blank"><img src="img/locker.jpg" alt="사물함" loading="lazy" /></a><figcaption><b>사물함</b>받은 것 · 보낸 것 · 이번 주 단체 사진. 위에는 "뚜뚜 ↔ 나 5번" 같은 랠리 수.</figcaption></figure>
-        <figure class="shot"><a href="img/roof.jpg" target="_blank"><img src="img/roof.jpg" alt="옥상 산타 보스전" loading="lazy" /></a><figcaption><b>12월 24일 옥상</b>SANTA, GO TO HELL! 언니들은 후후, 뚜뚜는 박수로 응원.</figcaption></figure>
+        <figure class="shot"><a href="img/henshin.jpg" target="_blank"><img src="img/henshin.jpg" alt="변신" loading="lazy" /></a><figcaption><b>변신</b>하트 세 칸이 차면 후광과 함께 다음 학년으로.</figcaption></figure>
+        <figure class="shot"><a href="img/sulk.jpg" target="_blank"><img src="img/sulk.jpg" alt="뚜뚜 삐짐" loading="lazy" /></a><figcaption><b>뚜뚜 삐짐</b>고개를 홱 돌리면 친구들 교실에 먹구름.</figcaption></figure>
+        <figure class="shot"><a href="img/roof.jpg" target="_blank"><img src="img/roof.jpg" alt="옥상 산타 보스전" loading="lazy" /></a><figcaption><b>옥상 산타 보스전</b>뚜뚜 생일에 넷이 모이는 날.</figcaption></figure>
       </div>
-
       <h3>카톡으로 이어지기</h3>
       <div class="grid g3">
-        <figure class="shot"><a href="img/talk-offer.jpg" target="_blank"><img src="img/talk-offer.jpg" alt="카톡으로도 말해 줄까 카드" loading="lazy" /></a><figcaption><b>영상 보낸 직후</b>"뚜뚜한테 영상 왔다고 카톡으로도 말해 줄까?" 누르면 폰 공유창이 뜨고 카톡만 고르면 된다.</figcaption></figure>
-        <figure class="shot"><a href="img/snap.jpg" target="_blank"><img src="img/snap.jpg" alt="캡처한 장면 사진" loading="lazy" /></a><figcaption><b>📸 캡처해서 카톡</b>받은 영상을 보다가 웃긴 장면을 바로 찍어 보낸다. 누가 누구한테 보낸 무슨 게임인지 폴라로이드처럼 적힌다.</figcaption></figure>
-        <figure class="shot"><a href="img/talk-arrive.jpg" target="_blank"><img src="img/talk-arrive.jpg" alt="카톡 링크로 들어왔을 때" loading="lazy" /></a><figcaption><b>카톡 링크로 들어오면</b>"까까가 보낸 카톡 보고 왔구나!" 말 건 사람과 들어온 사람 캐릭터 둘 다 하트 +30.</figcaption></figure>
+        <figure class="shot"><a href="img/talk-offer.jpg" target="_blank"><img src="img/talk-offer.jpg" alt="카톡으로도 말해 줄까 카드" loading="lazy" /></a><figcaption><b>영상 보낸 직후</b>"카톡으로도 말해 줄까?"</figcaption></figure>
+        <figure class="shot"><a href="img/snap.jpg" target="_blank"><img src="img/snap.jpg" alt="캡처한 장면" loading="lazy" /></a><figcaption><b>캡처해서 카톡</b>웃긴 장면을 바로 사진으로.</figcaption></figure>
+        <figure class="shot"><a href="img/talk-arrive.jpg" target="_blank"><img src="img/talk-arrive.jpg" alt="카톡 링크로 들어왔을 때" loading="lazy" /></a><figcaption><b>카톡 보고 들어오면</b>둘 다 하트 +30.</figcaption></figure>
+      </div>
+      <div class="phones" style="margin-top:16px">
+        <figure class="shot"><a href="img/m-school.jpg" target="_blank"><img src="img/m-school.jpg" alt="폰 화면 교실" loading="lazy" /></a><figcaption><b>폰 세로 화면</b></figcaption></figure>
+        <figure class="shot"><a href="img/m-panel.jpg" target="_blank"><img src="img/m-panel.jpg" alt="폰 화면 돌보기" loading="lazy" /></a><figcaption><b>폰 돌보기 패널</b></figcaption></figure>
       </div>
     </div>
   </section>
 
-  <!-- 피드백 · 디벨롭 -->
   <section id="develop">
     <div class="wrap">
       <div class="eyebrow">FEEDBACK → DEVELOP</div>
-      <h2>"애정 표현으로 착각하게 만드는 거 아니야?"</h2>
+      <h2>피드백과 디벨롭</h2>
       <div class="quote">"게임하는 걸 애정 표현으로 착각하는 거 아니냐."<small>중간 발표 피드백</small></div>
-      <p>맞는 지적이었다. 언니가 그냥 칠판을 닦았을 뿐인데 뚜뚜한테는 하트가 뿅뿅 터지는 영상이 간다. 거기서 끝나면 뚜뚜는 <strong>혼자 착각하고 좋아하는 것</strong>이고, 언니는 자기가 무슨 마음을 보냈는지도 모른다. 번역이 마음을 대신 만들어 주는 셈이다.</p>
-      <p>그래서 목표를 다시 잡았다. 번역의 목적은 '애정을 느끼게 하는 것'이 아니라 <mark>서로를 기분 좋게 웃게 하는 것</mark>이고, 그 웃음은 게임 안에서 끝나지 않고 <mark>진짜 대화로 넘어가는 핑계</mark>가 된다.</p>
-
+      <p>친구는 그냥 칠판을 닦았을 뿐인데 뚜뚜한테는 하트가 터지는 영상이 간다. 여기서 끝나면 앱이 마음을 대신 만들어 준 착각이다. 그래서 번역의 목적을 <mark>애정을 느끼게 하는 것</mark>에서 <mark>서로 웃게 하고, 그 웃음으로 진짜 대화를 시작하게 하는 것</mark>으로 바꿨다.</p>
       <div class="flow">
-        <div class="card"><div class="n">01</div><h4>각자 원래 방식대로</h4><p>언니는 무뚝뚝하게 칠판을 닦고, 뚜뚜는 애교를 부린다. 표현 방식을 억지로 바꾸라고 하지 않는다.</p></div>
-        <div class="card"><div class="n">02</div><h4>상대가 웃는 말투로</h4><p>번역은 그걸 받는 사람이 웃을 수 있는 말투로 바꾼다. 뚜뚜는 하트에 웃고, 언니는 강아지가 된 막내를 보고 웃는다.</p></div>
-        <div class="card"><div class="n">03</div><h4>웃음이 카톡이 된다</h4><p>"이거 봐 ㅋㅋ" 한 줄을 보낼 핑계가 생긴다. 말로 표현을 못 하던 언니도, 답을 기다리던 뚜뚜도 대화를 시작할 수 있다.</p></div>
+        <div class="card"><div class="n">01</div><h4>각자 원래 방식대로</h4><p>표현 방식을 바꾸라고 하지 않는다. 무뚝뚝하면 무뚝뚝하게 논다.</p></div>
+        <div class="card"><div class="n">02</div><h4>받는 사람이 웃게</h4><p>뚜뚜는 하트에, 나머지 셋은 웃긴 얼굴에 웃는다.</p></div>
+        <div class="card"><div class="n">03</div><h4>웃음이 카톡으로</h4><p>"이거 봐 ㅋㅋ" 한 줄이 먼저 말을 걸 핑계가 된다.</p></div>
       </div>
-
-      <h3>표현 방식의 차이를 맞춰 가는 장치</h3>
-      <p>원래 넷 사이에는 대화하고 애정을 표현하는 방식에 차이가 있었다. 뚜뚜는 말로 직진하고, 언니들은 장난으로 돌려 말하거나 아예 말하지 않는다. "보고 싶어"는 언니들한테 너무 어렵고, 읽고 넘기는 건 뚜뚜한테 너무 서운하다. 그 사이를 메우는 건 <strong>가볍고 웃긴 한 줄</strong>이라고 봤다. 그래서 새 규칙을 따로 만들지 않고, 이미 있던 게임 규칙 안에 카톡으로 나가는 문을 냈다.</p>
+      <h3>게임 규칙 안에 넣은 장치</h3>
       <div class="devices">
-        <div class="card"><h4>💬 카톡으로 말 걸기</h4><p>친구 캐릭터의 지금 상태가 그대로 핑계가 된다. 배고프면 배고프다고, 손 흔들면 손 흔든다고.</p><span class="bubble">네 캐릭터 굶고 있음 ㅋㅋ 밥 좀 줘라</span><span class="bubble">너 캐릭터가 나 쳐다봄 ㅋㅋ 데려가라</span></div>
-        <div class="card"><h4>📸 캡처해서 카톡</h4><p>받은 영상에서 웃긴 장면을 바로 찍어 보낸 사람한테 돌려준다. 놀림이자 "봤어"라는 대답.</p><span class="bubble">ㅋㅋㅋㅋ 너 얼굴 이거 뭔데</span><span class="bubble">언니 이 표정 박제함 ㅋㅋㅋ</span></div>
-        <div class="card"><h4>📣 단톡에 올릴 거리</h4><p>변신 사진, 주간 단체 사진, 뚜뚜 삐짐 알림, 12월 24일 옥상 집합. 뚜뚜만 굴리던 단톡에 언니들이 올릴 거리가 생긴다.</p><span class="bubble">뚜뚜 삐짐 ㅋㅋ 누가 달래 줘</span><span class="bubble">오늘 8시 옥상 집합</span></div>
-        <div class="card"><h4>💗 대답하면 둘 다 자란다</h4><p>카톡 링크를 보고 친구가 들어오면 말 건 사람과 들어온 사람 캐릭터 둘 다 하트 +30. 게임 한 판(+25~40)과 맞먹는다. <strong>게임 안에서 노는 것만큼, 밖에서 진짜로 말을 걸고 대답한 것이 캐릭터를 키운다.</strong> 들어온 쪽은 "카톡 답장하기"로 바로 대화를 잇는다.</p></div>
+        <div class="card"><h4>💬 카톡으로 말 걸기</h4><p>친구 캐릭터 상태가 그대로 핑계가 된다.</p><span class="bubble">네 캐릭터 굶고 있음 ㅋㅋ</span></div>
+        <div class="card"><h4>📸 캡처해서 카톡</h4><p>받은 영상의 웃긴 장면을 바로 보낸 친구에게.</p><span class="bubble">ㅋㅋㅋㅋ 너 얼굴 이거 뭔데</span></div>
+        <div class="card"><h4>📣 단톡에 올릴 거리</h4><p>변신 사진, 주간 단체 사진, 뚜뚜 삐짐 알림, 옥상 집합.</p><span class="bubble">뚜뚜 삐짐 ㅋㅋ 누가 달래 줘</span></div>
+        <div class="card"><h4>💗 대답하면 둘 다 자란다</h4><p>카톡을 보고 들어오면 보낸 친구와 들어온 친구 캐릭터 둘 다 하트 +30. 게임 한 판만큼, <strong>밖에서 진짜로 말을 주고받은 것</strong>이 캐릭터를 키운다.</p></div>
       </div>
-      <p style="margin-top:18px">이렇게 하면 앱이 마음을 대신 만들어 주지 않는다. 앱은 웃음과 핑계만 만들고, 마음을 주고받는 건 결국 넷의 진짜 카톡방에서 일어난다. 뚜뚜는 언니들의 무뚝뚝한 "ㅋㅋ"가 관심이라는 걸 알게 되고, 언니들은 "보고 싶어" 대신 "네 캐릭터 굶고 있음"으로 먼저 말을 거는 법을 찾는다. <mark>서로의 표현 방식을 하나로 맞추는 게 아니라, 다른 방식인 채로 이어지게 하는 것</mark>이 이번 디벨롭의 방향이다.</p>
-
-      <h3>그 밖에 피드백과 관찰로 바뀐 것</h3>
+      <p style="margin-top:18px">앱은 웃음과 핑계만 만들고, 마음을 주고받는 건 넷의 진짜 카톡방에서 일어난다. <mark>표현 방식을 하나로 맞추는 게 아니라, 다른 방식인 채로 다시 이어지게 하는 것</mark>이 목표다.</p>
+      <h3>그 밖에 바뀐 것</h3>
       <ul class="timeline">
-        <li><span class="t">뚜빠까 번역소 → 다마고치</span><span class="fb">처음 기획은 뽀뽀 피하기와 욕 번역이었다. 실생활에서 하기 번거롭고, 뽀뽀를 피하는 영상이 뚜뚜를 서운하게 할 수 있었다. 동시 접속 게임은 아무도 시간을 내지 않았다.</span><span class="dv">→ 각자 시간에 잠깐씩 하고 싶은 다마고치 안에서 녹화가 자연스럽게 일어나는 구조로 바꿨다.</span></li>
-        <li><span class="t">"우연히 찍힌 모습이 가공될 뿐, 소통은 아니다"</span><span class="fb">보내기만 하고 돌아오는 게 없었다.</span><span class="dv">→ 손짓(먼저 연락할 핑계), 친구마다 한 칸씩 맡는 하트, 보는 얼굴이 곧 대답이 되는 자동 답장, 삐짐·달래기, 같이 있음, 언니끼리 장난을 넣었다.</span></li>
-        <li><span class="t">"웃긴 효과가 웃기다기보다 이상해 보인다"</span><span class="fb">얼굴에 스티커와 그림을 덧붙이는 방식이라 어색하게 겉돌았다.</span><span class="dv">→ 얼굴 자체를 볼록·오목 거울처럼 휘게 하고(큰 머리, 왕눈, 복어 볼 등 8가지), 화면을 확 당기거나 흔드는 연출로 바꿨다.</span></li>
-        <li><span class="t">"폰으로 하면 게임 화면이 잘린다"</span><span class="fb">세로 화면에서 선생님이 화면 밖으로 나가 언제 돌아보는지 안 보였다.</span><span class="dv">→ 게임마다 꼭 보여야 하는 범위를 정해 두고, 세로 화면이면 카메라를 넓혀 그 범위가 다 들어오게 했다.</span></li>
-        <li><span class="t">"자라는 게 티가 안 난다"</span><span class="fb">학년이 올라도 옷 색만 조금 바뀌었다.</span><span class="dv">→ 화면 전체에 후광이 퍼지는 변신 장면을 만들고, 학년마다 소품과 머리색까지 확실히 다른 모습으로 바꿨다.</span></li>
-        <li class="hot"><span class="t">"게임하는 걸 애정 표현으로 착각하는 거 아니냐"</span><span class="fb">번역이 마음을 대신 만들어 주는 위험.</span><span class="dv">→ 위에 적은 대로, 웃음을 진짜 카톡 대화로 꺼내는 장치(카톡으로 말 걸기, 캡처해서 카톡, 단톡 거리, 대답하면 둘 다 하트 +30)를 게임 규칙 안에 넣었다.</span></li>
+        <li><span class="t">처음 기획 → 다마고치</span><span class="dv">뽀뽀 피하기 게임은 실생활에서 번거롭고 서운함을 줄 수 있어서, 각자 틈틈이 하는 다마고치 안에서 자연스럽게 녹화되는 구조로 바꿨다.</span></li>
+        <li><span class="t">"찍힌 걸 보내기만 하지 소통은 아니다"</span><span class="dv">자동 답장, 친구마다 한 칸씩 맡는 하트, 삐짐·달래기, 같이 있을 때 하이파이브를 넣었다.</span></li>
+        <li><span class="t">"웃긴 효과가 이상해 보인다"</span><span class="dv">스티커를 덧붙이던 방식을 얼굴 자체를 휘는 방식으로 바꿨다.</span></li>
+        <li><span class="t">"폰에서 화면이 잘린다" · "자라는 게 티가 안 난다"</span><span class="dv">세로 화면 구도를 다시 잡고, 학년마다 확실히 다른 모습과 변신 장면을 만들었다.</span></li>
       </ul>
     </div>
   </section>
 
-  <!-- 실사용 영상 -->
   <section id="video">
     <div class="wrap">
       <div class="eyebrow">IN USE</div>
@@ -419,34 +376,18 @@
     </div>
   </section>
 
-  <!-- 만든 방법 -->
   <section id="tech">
     <div class="wrap">
       <div class="eyebrow">HOW IT'S MADE</div>
       <h2>만든 방법</h2>
-      <div class="grid g2">
-        <div class="card">
-          <h4 style="font-family:var(--pixel);margin:0 0 8px">기술</h4>
-          <ul class="tech" style="margin:0;padding-left:18px">
-            <li><strong>p5.js</strong> (WEBGL) — 교실·매점·옥상과 캐릭터 4명을 기본 도형으로 직접 만듦</li>
-            <li><strong>ml5.js</strong> faceMesh · handPose — 고개 기울기, 고개 홱, 손 닦기</li>
-            <li><strong>Web Audio</strong> — 입김 세기, 박수 소리</li>
-            <li><strong>MediaRecorder</strong> — 게임 한 판 녹화 + 동작 시점 기록 → 받는 쪽에서 버전별 연출</li>
-            <li><strong>WebGL 셰이더</strong> — 얼굴을 휘는 웃긴 버전 효과</li>
-            <li><strong>Firebase</strong> — 넷이 각자 기기에서 같은 교실 공유</li>
-            <li><strong>Web Share</strong> — 폰 공유창으로 카톡 보내기</li>
-            <li>글씨체: 갈무리 (Galmuri, SIL OFL)</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h4 style="font-family:var(--pixel);margin:0 0 8px">우리 넷만 쓰도록</h4>
-          <ul class="tech" style="margin:0;padding-left:18px">
-            <li>처음 화면에서 "너는 누구야?"를 고르면 그 기기가 그 사람이 된다. 가입이나 이름 입력이 없다.</li>
-            <li>영상은 우리 넷만 들어오는 교실 저장소에만 올라가고, 정해진 날(2027년 3월 1일)이 지나면 잠긴다.</li>
-            <li>웹앱 주소는 검색 엔진에 안 잡히게 했고, 이 아카이브 페이지에만 적는다.</li>
-            <li>편지를 보는 얼굴이 찍히는 자동 답장은 매번 끌 수 있다.</li>
-          </ul>
-        </div>
+      <div class="card">
+        <ul class="tech" style="margin:0;padding-left:18px">
+          <li><strong>p5.js</strong>: 교실과 캐릭터 4명을 기본 도형으로 직접 만듦</li>
+          <li><strong>ml5.js</strong> faceMesh · handPose + <strong>Web Audio</strong>: 고개, 손, 입김, 박수 인식</li>
+          <li><strong>MediaRecorder</strong> + <strong>WebGL 셰이더</strong>: 게임 한 판 녹화, 받는 쪽에서 버전별 연출</li>
+          <li><strong>Firebase</strong>: 넷이 각자 기기에서 같은 교실 공유 / <strong>Web Share</strong>: 카톡으로 보내기</li>
+          <li>우리 넷만: 가입 없이 "너는 누구야?"로 시작, 웹앱 주소는 검색에 안 잡히게 하고 이 페이지에만 적음</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -454,12 +395,12 @@
 
 <footer>
   <div class="wrap">
-    <strong style="font-family:var(--pixel)">뚜와빠까 키우기</strong> · 인터랙션 디자인 기말 · 2026
+    <strong style="font-family:var(--pixel)">뚜와빠까 키우기</strong> · 인터랙션 디자인 기말
     <div class="btns noprint">
       <a class="btn pink" href="https://tjdus01026-stack.github.io/Jangseoyeon/ttuppakka/" target="_blank" rel="noopener">▶ 웹앱 열기</a>
       <a class="btn" href="#">↑ 처음으로</a>
     </div>
-    <div class="muted">크롬에서 열고 카메라·마이크를 허용해 주세요. 폰은 세로로 들고 써도 됩니다.</div>
+    <div class="muted">크롬에서 열고 카메라·마이크를 허용해 주세요.</div>
   </div>
 </footer>
 </body>
